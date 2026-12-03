@@ -2,18 +2,21 @@
 
 ## Release Candidate 1.2.2
 
-Publication is pending verification of the Android 8–9 Downloads permission
-fix and renewed signing. The original signed R1 source decision covers only
+The Android 8–9 Downloads permission fix passed emulator checks. Publication
+is pending renewed signing. The original signed R1 source decision covers only
 its recorded hashes, not the corrected unsigned candidates. Public stable
 release: [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.1).
 
-Four permanently signed APKs are provided in [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2)
+Four corrected APKs await signing and publication in [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2)
 and the [Android release](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.2).
-The [source-coverage delta](legal/SOURCE-REVIEW-1.2.2.md) binds their exact hashes,
+The original R1 [source-coverage delta](legal/SOURCE-REVIEW-1.2.2.md) binds only its recorded hashes,
 retains the unchanged native/JVM source set and notices, and includes the new
 yt-dlp 2026.11.23 preferred sources. Core Python/FFmpeg versions are unchanged.
-Checks: 154 Python tests (one skip), 149 JVM tests, lint, four signed release
-builds, manifest/certificate/ZIP and applicable 64-bit ELF alignment checks.
+Checks: 154 Python tests (one skip), 151 JVM tests, lint and four corrected
+unsigned release builds. CI passed 36 API 26 and 38 API 35 emulator tests
+without failures. Three external-fixture tests are explicitly excluded.
+The earlier R1 manifest/certificate/ZIP and applicable 64-bit ELF alignment
+checks must be renewed for the corrected signed APKs.
 Fresh 1.2.2 LDPlayer/physical-device acceptance is not claimed. Older entries
 below are historical; owner approval does not mark unrun tests as passing.
 

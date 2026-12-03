@@ -1,6 +1,6 @@
 # YouTube Harvester 1.2.2
 
-> Release candidate 1.2.2: release files are still drafts. The Android 8–9 Downloads permission fix is being verified; corrected APKs await signing again. Published stable version: [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
+> Release candidate 1.2.2: release files are still drafts. The Android 8–9 Downloads permission fix passed emulator checks (36 tests on API 26; 38 on API 35); corrected APKs await signing again. Published stable version: [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="Логотип YouTube Harvester" width="128">
@@ -283,7 +283,7 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
 ## Перевірки та обмеження
 
-1.2.2 checks: **266 desktop Python tests** (Linux: 12 skips; Windows: 32), **154 Android Python tests** (one skip), **149 JVM tests**, lint and four signed APKs. Linux Qt: growing H.264/AAC playback, buffering/resume, reopen, final subtitles/chapters/cover. Windows Classic: CLI and visibility-fix tests passed; the clean GUI retest was deferred by the user. Windows Qt was not launched.
+1.2.2 checks: **266 desktop Python tests** (Linux: 12 skips; Windows: 32), **154 Android Python tests** (one skip), **151 JVM tests**, lint and four corrected unsigned APKs awaiting renewed signing. Emulator checks: 36 tests on API 26 and 38 on API 35, no failures. The previous signed R1 candidates remain preserved. Linux Qt: growing H.264/AAC playback, buffering/resume, reopen, final subtitles/chapters/cover. Windows Classic: CLI and visibility-fix tests passed; the clean GUI retest was deferred by the user. Windows Qt was not launched.
 
 Перевірені інструменти ПК та реальне локальне H.264/AAC завантаження/ремультиплексування. Чотири Android APK пройшли перевірки маніфесту/сертифіката/ZIP і відповідного 64-бітного вирівнювання. ARM, фон на всіх пристроях і встановлення/видалення нових Windows-інсталяторів цими прогонами не підтверджені. Оновлення документації не є перебудовою чи публікацією встановлених копій.
 
