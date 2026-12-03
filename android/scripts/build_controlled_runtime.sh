@@ -11,13 +11,19 @@ case "$component" in runtime|extensions) ;; *) exit 2 ;; esac
 repo="$(realpath "$repo")"
 app="$(realpath "$app")"
 output="$(realpath -m "$output")"
-lock="$app/android/native/runtime-build-lock.json"
+recipe_set="${6:-release}"
+case "$recipe_set" in
+  release) lock_dir="$app/android/native" ;;
+  candidate-20261203) lock_dir="$app/android/native/candidates/20261203" ;;
+  *) exit 2 ;;
+esac
+lock="$lock_dir/runtime-build-lock.json"
+extensions_lock="$lock_dir/python-extensions-lock.json"
 commit="$(jq -r .termuxCommit "$lock")"
 image="$(jq -r .builderImage "$lock")"
 base_image="$(jq -r .builderBaseImage "$lock")"
-targets=(python ffmpeg ca-certificates)
+mapfile -t targets < <(jq -r '.targets[]' "$lock")
 if [[ "$component" = extensions ]]; then
-  extensions_lock="$app/android/native/python-extensions-lock.json"
   test "$(jq -r .termuxCommit "$extensions_lock")" = "$commit"
   test "$(jq -r .pythonVersion "$extensions_lock")" = "$(jq -r .pythonVersion "$lock")"
   mapfile -t targets < <(jq -r '.targets[]' "$extensions_lock")
@@ -27,9 +33,11 @@ test "$(git -C "$repo" rev-parse HEAD)" = "$commit"
 test -z "$(git -C "$repo" status --porcelain)"
 test ! -e "$output"
 mkdir -p "$output"
-jq -n --arg component "$component" --args '$ARGS.positional as $targets | {component:$component,targets:$targets}' \
+jq -n --arg component "$component" --arg recipeSet "$recipe_set" --args '$ARGS.positional as $targets | {component:$component,recipeSet:$recipeSet,targets:$targets}' \
   "${targets[@]}" > "$output/BUILD-COMPONENT.json"
-if [[ "$component" = extensions ]]; then
+if [[ "$component" = extensions || " ${targets[*]} " = *" python-pycryptodomex "* ]]; then
+  test "$(jq -r .termuxCommit "$extensions_lock")" = "$commit"
+  test "$(jq -r .pythonVersion "$extensions_lock")" = "$(jq -r .pythonVersion "$lock")"
   cp "$extensions_lock" "$output/"
   mutagen_source="$app/android/native/mutagen-$(jq -r .mutagenVersion "$extensions_lock").tar.gz"
   printf '%s  %s\n' "$(jq -r .mutagenSourceSha256 "$extensions_lock")" "$mutagen_source" | sha256sum --check --status
@@ -37,6 +45,7 @@ if [[ "$component" = extensions ]]; then
 fi
 git -C "$repo" archive --format=tar.gz --output="$output/termux-recipes.tar.gz" HEAD
 cp "$lock" "$app/android/native/termux-runtime.patch" "$output/"
+if [[ "$recipe_set" != release ]]; then cp "$lock_dir/termux-update.patch" "$output/"; fi
 cp "$app/android/native/RuntimeBuilder.Dockerfile" "$output/"
 cp "$app/android/scripts/build_controlled_runtime.sh" "$app/android/scripts/record_runtime_build.py" \
   "$app/android/scripts/preflight_controlled_runtime.py" "$output/"
@@ -48,8 +57,12 @@ preflight_recipe_tree() (
   trap 'rm -rf -- "$preview"' EXIT
   git -C "$repo" archive HEAD | tar -xf - -C "$preview"
   git -C "$preview" apply --recount --unidiff-zero "$app/android/native/termux-runtime.patch"
+  if [[ "$recipe_set" != release ]]; then
+    git -C "$preview" apply --check "$lock_dir/termux-update.patch"
+    git -C "$preview" apply "$lock_dir/termux-update.patch"
+  fi
   extra_args=()
-  if [[ "$component" = extensions ]]; then extra_args=(--extensions-lock "$extensions_lock"); fi
+  if [[ -f "$output/python-extensions-lock.json" ]]; then extra_args=(--extensions-lock "$extensions_lock"); fi
   python3 "$app/android/scripts/preflight_controlled_runtime.py" \
     --repo "$preview" --lock "$lock" --output "$output" --download-sources "${extra_args[@]}"
 )
@@ -60,6 +73,10 @@ docker build --build-arg "BASE_IMAGE=$base_image" \
   --tag "$image" "$repo/scripts" 2>&1 | tee "$output/builder-build.log"
 git -C "$repo" apply --check --recount --unidiff-zero "$app/android/native/termux-runtime.patch"
 git -C "$repo" apply --recount --unidiff-zero "$app/android/native/termux-runtime.patch"
+if [[ "$recipe_set" != release ]]; then
+  git -C "$repo" apply --check "$lock_dir/termux-update.patch"
+  git -C "$repo" apply "$lock_dir/termux-update.patch"
+fi
 
 # Source-build dependencies too: do not use Termux's prebuilt-dependency switch.
 docker image inspect "$image" > "$output/builder-image.json"

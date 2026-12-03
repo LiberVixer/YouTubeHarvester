@@ -2,6 +2,7 @@
 import argparse
 import configparser
 from dataclasses import dataclass
+from email.parser import BytesParser
 import hashlib
 import io
 import json
@@ -208,10 +209,11 @@ def make_zip(entries):
     return stream.getvalue()
 
 
-def mutagen_entries(source, expected):
+def mutagen_entries(source, expected, version):
     if digest(source) != expected:
         raise ValueError("Mutagen source checksum mismatch")
     result = {}
+    metadata_verified = False
     with tarfile.open(source) as archive:
         for member in archive:
             parts = PurePosixPath(safe_name(member.name)).parts
@@ -220,13 +222,21 @@ def mutagen_entries(source, expected):
             if parts[1] == "mutagen":
                 name = "usr/lib/python3.12/site-packages/" + "/".join(parts[1:])
             elif parts[1] in ("PKG-INFO", "COPYING"):
-                name = "usr/lib/python3.12/site-packages/mutagen-1.47.0.dist-info/" + (
+                name = f"usr/lib/python3.12/site-packages/mutagen-{version}.dist-info/" + (
                     "METADATA" if parts[1] == "PKG-INFO" else "COPYING")
             else:
                 continue
-            result[name] = Entry(archive.extractfile(member).read(), source.name)
+            data = archive.extractfile(member).read()
+            if parts[1] == "PKG-INFO":
+                metadata = BytesParser().parsebytes(data)
+                if metadata.get("Name") != "mutagen" or metadata.get("Version") != version:
+                    raise ValueError("Mutagen source metadata differs from extension lock")
+                metadata_verified = True
+            merge(result, name, Entry(data, source.name))
     if "usr/lib/python3.12/site-packages/mutagen/__init__.py" not in result:
         raise ValueError("Mutagen source module missing")
+    if not metadata_verified:
+        raise ValueError("Mutagen source metadata missing")
     return result
 
 
@@ -235,15 +245,16 @@ def provenance(entries):
              "sha256": hashlib.sha256(entry.data).hexdigest()} for name, entry in sorted(entries.items())]
 
 
-def build(android, inputs, output, ndk):
+def build(android, inputs, output, ndk, native_locks=None):
     if output.exists():
         raise ValueError("Replacement output already exists")
-    lock = json.loads((android / "native/runtime-build-lock.json").read_text())
+    native_locks = native_locks or android / "native"
+    lock = json.loads((native_locks / "runtime-build-lock.json").read_text())
     properties = configparser.ConfigParser(interpolation=None)
     properties.read_string("[ndk]\n" + (ndk / "source.properties").read_text())
     if properties["ndk"].get("Pkg.Revision") != lock["ndkVersion"]:
         raise ValueError("NDK version differs from the controlled build lock")
-    extension_lock = json.loads((android / "native/python-extensions-lock.json").read_text())
+    extension_lock = json.loads((native_locks / "python-extensions-lock.json").read_text())
     pins = json.loads(inputs.read_text())
     if set(pins["architectures"]) != set(ABIS):
         raise ValueError("Require all four ABIs")
@@ -277,8 +288,9 @@ def build(android, inputs, output, ndk):
                 for name, entry in crypto.items():
                     if name.startswith("usr/lib/python3.12/site-packages/"):
                         merge(python_roots, name, entry)
-                for name, entry in mutagen_entries(android / "native/mutagen-1.47.0.tar.gz",
-                                                  extension_lock["mutagenSourceSha256"]).items():
+                for name, entry in mutagen_entries(android / f"native/mutagen-{extension_lock['mutagenVersion']}.tar.gz",
+                                                  extension_lock["mutagenSourceSha256"],
+                                                  extension_lock["mutagenVersion"]).items():
                     merge(python_roots, name, entry)
                 python_payload = closure({**pool, **python_roots}, python_roots, arch)
                 ffmpeg = read_package(core["ffmpeg"], lambda name: name in ("usr/bin/ffmpeg", "usr/bin/ffprobe"))
@@ -315,5 +327,6 @@ if __name__ == "__main__":
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ndk", type=Path, required=True)
+    parser.add_argument("--native-locks", type=Path, help="Explicit isolated candidate locks; defaults to published runtime pins")
     args = parser.parse_args()
-    build(args.android, args.inputs, args.output, args.ndk)
+    build(args.android, args.inputs, args.output, args.ndk, args.native_locks)

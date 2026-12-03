@@ -1,5 +1,28 @@
 # Controlled Runtime Payloads
 
+## Unpublished Update Candidate
+
+`candidates/20261203/` isolates FFmpeg 9.1, PyCryptodomex 3.24.2 and Mutagen
+1.48.1 from the published runtime pins below. The FFmpeg source archive was
+verified with the official release signing fingerprint
+`FCF986EA15E6E293A5644F10B4322F04D67658D8`; all candidate downloads are SHA-256
+pinned. Python remains 3.12.11, with the `Cryptodome` namespace retained.
+
+Dispatch `android-runtime.yml` with `architecture=all`, `component=runtime`,
+`recipe_set=candidate-20261203` on the candidate branch. This source-builds
+Python, FFmpeg, certificates and PyCryptodomex in each architecture job.
+Mutagen's complete source archive is retained and validated for payload assembly.
+Preflight checks all four recipes and applies the FFmpeg source patches without
+fuzz before installing the Docker build tools. Existing ABI flags, codec options,
+minimum API 26 and 16 KB linker flags remain in effect.
+
+Candidate assembly must explicitly pass `--native-locks
+android/native/candidates/20261203` and use newly pinned build manifests. Default
+assembly still uses the published runtime. Successful compilation alone does not
+approve the payloads: ELF/dependency/alignment checks, Android execution tests,
+FFmpeg processing, metadata/crypto checks and fresh source review remain required.
+The user requested build and compatibility checks only, not publication.
+
 The Gradle build retains the upstream 0.18.1 wrapper classes but replaces every
 native entry of the library and FFmpeg AARs. No upstream Python/FFmpeg payload
 is retained. `controlled-artifacts.json` pins the producing build inventories;

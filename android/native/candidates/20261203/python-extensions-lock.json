@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "termuxCommit": "7c74f85f3b36991d07d4cfb0d1be458c1b4f0896",
+  "targets": [
+    "python-pycryptodomex"
+  ],
+  "pythonVersion": "3.12.11",
+  "pycryptodomexVersion": "3.24.2",
+  "pycryptodomexSourceSha256": "e4dbc29e2575365d15e272f769329106277649aea081e2119cf43d66950f8f8f",
+  "mutagenVersion": "1.48.1",
+  "mutagenSourceUrl": "https://files.pythonhosted.org/packages/df/70/1675da133ea92227da41bf5b24e1c66be597ff736a1533ade41da986852f/mutagen-1.48.1.tar.gz",
+  "mutagenSourceSha256": "8f95637ab9f6f305cec6bd1294e197debe207998e3e068596563c74f86b0a173",
+  "publicReleaseReady": false,
+  "pycryptodomexSourceUrl": "https://files.pythonhosted.org/packages/f3/c2/f5855412372e47d635599a97c00cfcf9fc40accac9436a11bf9ded19f859/pycryptodomex-3.24.2.tar.gz"
+}

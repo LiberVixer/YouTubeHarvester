@@ -13,6 +13,11 @@ on:
         type: choice
         default: runtime
         options: [runtime, extensions]
+      recipe_set:
+        description: Published recipes or the isolated native update candidate
+        type: choice
+        default: release
+        options: [release, candidate-20261203]
 
 permissions:
   contents: read
@@ -30,7 +35,9 @@ jobs:
         with:
           path: application
       - name: Check runtime preflight regressions
-        run: python3 -m unittest discover -s application/android/scripts -p test_preflight_controlled_runtime.py
+        run: |
+          python3 -m unittest discover -s application/android/scripts -p test_preflight_controlled_runtime.py
+          python3 -m unittest discover -s application/android/scripts -p test_package_controlled_payloads.py
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: termux/termux-packages
@@ -41,7 +48,7 @@ jobs:
         run: |
           bash application/android/scripts/build_controlled_runtime.sh \
             '${{ matrix.architecture }}' "$PWD/termux-packages" "$PWD/application" \
-            "$PWD/runtime-output" '${{ inputs.component }}'
+            "$PWD/runtime-output" '${{ inputs.component }}' '${{ inputs.recipe_set }}'
       - name: Preserve native packages, sources and build diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

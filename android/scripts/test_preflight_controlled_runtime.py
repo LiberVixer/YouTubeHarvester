@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from preflight_controlled_runtime import check_hooks, download_sources, read_recipe, validate_extension_recipe, validate_paths, validate_recipes
+from preflight_controlled_runtime import check_hooks, download_sources, read_recipe, validate_extension_recipe, validate_ffmpeg_recipe, validate_paths, validate_recipes
 
 
 LOCK = Path(__file__).resolve().parents[1] / "native/runtime-build-lock.json"
@@ -59,6 +59,24 @@ class RuntimePreflightTest(unittest.TestCase):
         for field, value in (("version", "3.22.0"), ("urls", ["https://example.org/unreviewed.tar.gz"]), ("hashes", ["0" * 64])):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate_extension_recipe({**recipe, field: value}, lock)
+
+    def test_candidate_media_version_url_and_checksum_are_locked(self):
+        lock = json.loads((LOCK.parent / "candidates/20261203/runtime-build-lock.json").read_text())
+        recipe = {"version": lock["ffmpegVersion"], "urls": [lock["ffmpegSourceUrl"]],
+                  "hashes": [lock["ffmpegSourceSha256"]]}
+        self.assertEqual("ffmpeg", validate_ffmpeg_recipe(recipe, lock)["package"])
+        for key, value in (("version", "7.1.1"), ("urls", ["https://example.org/source"]), ("hashes", ["0" * 64])):
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                validate_ffmpeg_recipe({**recipe, key: value}, lock)
+
+    def test_candidate_cryptodome_keeps_its_pinned_source(self):
+        lock = json.loads((LOCK.parent / "candidates/20261203/python-extensions-lock.json").read_text())
+        recipe = {"version": lock["pycryptodomexVersion"], "urls": [lock["pycryptodomexSourceUrl"]],
+                  "hashes": [lock["pycryptodomexSourceSha256"]]}
+        validate_extension_recipe(recipe, lock)
+        for key, value in (("version", "4.7.0"), ("urls", ["https://example.org/source"]), ("hashes", ["0" * 64])):
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                validate_extension_recipe({**recipe, key: value}, lock)
 
     def test_runtime_path_and_alignment_regressions_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

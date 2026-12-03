@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "termuxCommit": "7c74f85f3b36991d07d4cfb0d1be458c1b4f0896",
+  "builderImage": "yth-controlled-runtime-builder:termux-7c74f85",
+  "builderBaseImage": "ubuntu:24.04@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55",
+  "builderHostPython": "3.12",
+  "cmakePolicyVersionMinimum": "3.5",
+  "ndkVersion": "28.2.13676358",
+  "ndkArchiveSha256": "dfb20d396df28ca02a8c708314b814a4d961dc9074f9a161932746f815aa552f",
+  "apiLevel": 26,
+  "prefix": "/data/data/com.liberivixer.youtubeharvester/usr",
+  "pythonVersion": "3.12.11",
+  "ffmpegVersion": "9.1",
+  "architectures": {
+    "arm64-v8a": "aarch64",
+    "armeabi-v7a": "arm",
+    "x86": "i686",
+    "x86_64": "x86_64"
+  },
+  "targets": [
+    "python",
+    "ffmpeg",
+    "ca-certificates",
+    "python-pycryptodomex"
+  ],
+  "sourceCorrespondence": "Unpublished candidate; fresh four-ABI build and source review required",
+  "recipeOverrides": {
+    "foot-1.23.1-sha256": "b3fa774983abb5f95aecca4557d146091d8666bc65fb310d4d3e38327357ade9",
+    "footOverrideReason": "Pinned Termux recipe hash no longer matched the archive served by Codeberg; archive was downloaded twice and verified before pinning the observed SHA256.",
+    "ncursesOverride": "omit unrelated kitty, Alacritty and foot terminfo sources from the runtime dependency build",
+    "libx11Override": "declare and link libandroid-shmem; Termux removes the NDK sys/shm.h in favor of this compatibility library",
+    "liblzoOverride": "use the upstream lzo-2.10.tar.gz archive because the Fossies tar.xz URL returns 404; SHA256 matches downloads from upstream, MacPorts and Buildroot",
+    "liblzoArchiveSha256": "c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072",
+    "libgraphiteOverride": "set CMAKE_POLICY_VERSION_MINIMUM=3.5 for compatibility with pinned CMake 4.0.3",
+    "libunboundOverride": "declare and link libandroid-shmem, and use SWIG's supported $action exception placeholder instead of $function in the Python bindings",
+    "texinfoOverride": "fetch texinfo_7.2-2.debian.tar.xz from the official Debian snapshot dated 20250119T025721Z because the live Debian pool returns 404; original recipe SHA256 is unchanged",
+    "texinfoDebianArchiveSha256": "8654692fcc7f8b4bb042a3412ca3c9fa862ff65482896ef1ea50d59d08934824",
+    "libsoxrOverride": "set CMAKE_POLICY_VERSION_MINIMUM=3.5 for compatibility with pinned CMake 4.0.3, preserving the OpenMP configuration",
+    "cmakeCompatibilityOverride": "set CMAKE_POLICY_VERSION_MINIMUM=3.5 in the runtime build container environment for legacy dependencies, including libsrt; newer project policy versions remain unchanged",
+    "giflibOverride": "fetch the unchanged giflib 5.2.2 upstream tarball from the official Debian snapshot dated 20240226T213049Z because SourceForge returns 404; original recipe SHA256 is unchanged",
+    "giflibArchiveSha256": "be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb",
+    "libx265Override": "use NEW behavior for CMP0025 and CMP0054 because CMake 4 removed OLD behavior; preserve SOVERSION, architecture and assembly guards"
+  },
+  "publicReleaseReady": false,
+  "ffmpegSourceUrl": "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz",
+  "ffmpegSourceSha256": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+  "ffmpegSigningFingerprint": "FCF986EA15E6E293A5644F10B4322F04D67658D8"
+}

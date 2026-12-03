@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tarfile
 import tempfile
 
 
@@ -76,9 +77,44 @@ def validate_recipes(recipes, lock):
 
 def validate_extension_recipe(recipe, lock):
     require(recipe["version"] == lock["pycryptodomexVersion"], "PyCryptodomex version differs from extension lock")
-    require(recipe["urls"] == ["https://github.com/Legrandin/pycryptodome/archive/refs/tags/v" + lock["pycryptodomexVersion"] + "x.tar.gz"],
+    expected_url = lock.get("pycryptodomexSourceUrl", "https://github.com/Legrandin/pycryptodome/archive/refs/tags/v" + lock["pycryptodomexVersion"] + "x.tar.gz")
+    require(recipe["urls"] == [expected_url],
             "PyCryptodomex producing source changed")
     require(recipe["hashes"] == [lock["pycryptodomexSourceSha256"]], "PyCryptodomex source checksum changed")
+
+
+def validate_ffmpeg_recipe(recipe, lock):
+    require(recipe["version"] == lock["ffmpegVersion"], "FFmpeg version differs from runtime lock")
+    if "ffmpegSourceUrl" in lock:
+        require(recipe["urls"] == [lock["ffmpegSourceUrl"]], "FFmpeg producing source changed")
+        require(recipe["hashes"] == [lock["ffmpegSourceSha256"]], "FFmpeg source checksum changed")
+        return {"package": "ffmpeg", "url": lock["ffmpegSourceUrl"], "sha256": lock["ffmpegSourceSha256"]}
+
+
+def validate_ffmpeg_sources(repo, archive_path, lock):
+    with archive_path.open("rb") as stream:
+        require(hashlib.file_digest(stream, "sha256").hexdigest() == lock["ffmpegSourceSha256"],
+                "FFmpeg preflight source checksum changed")
+    with tempfile.TemporaryDirectory(prefix="yth-ffmpeg-source-") as directory:
+        with tarfile.open(archive_path) as archive:
+            archive.extractall(directory, filter="data")
+        source = Path(directory) / ("ffmpeg-" + lock["ffmpegVersion"])
+        require((source / "RELEASE").read_text().strip() == lock["ffmpegVersion"], "FFmpeg source version changed")
+        patches = sorted((repo / "packages/ffmpeg").glob("*.patch"))
+        for patch in patches:
+            applied = subprocess.run(["patch", "-p1", "--fuzz=0", "--batch", "--forward", "-i", str(patch.resolve())],
+                                     cwd=source, capture_output=True, text=True, timeout=30)
+            require(applied.returncode == 0, f"FFmpeg patch failed: {patch.name}\n{applied.stdout}{applied.stderr}")
+        hook = r'''
+set -e
+termux_error_exit() { printf '%s\n' "$*" >&2; exit 1; }
+source "$1"
+termux_step_pre_configure
+'''
+        subprocess.run(["bash", "-c", hook, "preflight", str((repo / "packages/ffmpeg/build.sh").resolve())],
+                       cwd=source, env={**os.environ, "TERMUX_PKG_SRCDIR": str(source)}, check=True, timeout=30)
+        return {"sourceVersion": lock["ffmpegVersion"], "patchesAppliedWithoutFuzz": [p.name for p in patches],
+                "soVersionGuardsPassed": True}
 
 
 def check_hooks(repo, arch):
@@ -162,18 +198,29 @@ def main():
     for arch in architectures:
         recipes = {package: read_recipe(repo, package, arch, lock["prefix"]) for package in PACKAGES}
         sources = validate_recipes(recipes, lock)
+        media_source = validate_ffmpeg_recipe(read_recipe(repo, "ffmpeg", arch, lock["prefix"]), lock)
+        if media_source:
+            sources.append(media_source)
         if args.extensions_lock:
             extensions = json.loads(args.extensions_lock.read_text())
             require(extensions["termuxCommit"] == lock["termuxCommit"] and
                     extensions["pythonVersion"] == lock["pythonVersion"], "Extension build base changed")
             validate_extension_recipe(read_recipe(repo, "python-pycryptodomex", arch, lock["prefix"]), extensions)
+            extension_url = extensions.get("pycryptodomexSourceUrl")
+            if extension_url:
+                sources.append({"package": "python-pycryptodomex", "url": extension_url,
+                                "sha256": extensions["pycryptodomexSourceSha256"]})
         check_hooks(repo, arch)
     if args.download_sources:
         download_sources(repo, sources, args.output / "preflight-sources")
+    media_report = None
+    if args.download_sources and "ffmpegSourceUrl" in lock:
+        archive = args.output / "preflight-sources/ffmpeg/cache" / lock["ffmpegSourceUrl"].rsplit("/", 1)[1]
+        media_report = validate_ffmpeg_sources(repo, archive, lock)
     args.output.mkdir(parents=True, exist_ok=True)
     report = {"architectures": architectures, "recipeChecksPassed": True,
               "sourceDownloadsVerified": args.download_sources, "sources": sources,
-              "publicReleaseReady": False}
+              "ffmpegSources": media_report, "publicReleaseReady": False}
     (args.output / "preflight.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
 

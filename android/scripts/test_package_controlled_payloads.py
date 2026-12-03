@@ -3,12 +3,13 @@ import io
 import json
 from pathlib import Path
 import stat
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
 
-from package_controlled_payloads import Entry, closure, link_target, load_build, make_zip, merge, resolve, safe_name, validate_media_api
+from package_controlled_payloads import Entry, closure, link_target, load_build, make_zip, merge, mutagen_entries, resolve, safe_name, validate_media_api
 
 
 def elf(machine=3):
@@ -19,6 +20,38 @@ def elf(machine=3):
 
 
 class ControlledPayloadTests(unittest.TestCase):
+    def mutagen_archive(self, folder, version, name="mutagen", metadata=True):
+        source = folder / f"mutagen-{version}.tar.gz"
+        files = {"mutagen/__init__.py": b"", "COPYING": b"GPL-2.0-or-later"}
+        if metadata:
+            files["PKG-INFO"] = f"Name: {name}\nVersion: {version}\n".encode()
+        with tarfile.open(source, "w:gz") as archive:
+            for path, data in files.items():
+                item = tarfile.TarInfo(f"mutagen-{version}/{path}")
+                item.size = len(data)
+                archive.addfile(item, io.BytesIO(data))
+        return source, hashlib.sha256(source.read_bytes()).hexdigest()
+
+    def test_mutagen_metadata_and_license_follow_selected_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for version in ("1.47.0", "1.48.1"):
+                source, digest = self.mutagen_archive(Path(directory), version)
+                entries = mutagen_entries(source, digest, version)
+                prefix = f"usr/lib/python3.12/site-packages/mutagen-{version}.dist-info/"
+                self.assertIn(prefix + "METADATA", entries)
+                self.assertIn(prefix + "COPYING", entries)
+                with self.assertRaises(ValueError):
+                    mutagen_entries(source, "0" * 64, version)
+                with self.assertRaises(ValueError):
+                    mutagen_entries(source, digest, "9.9.9")
+
+    def test_mutagen_wrong_or_missing_package_metadata_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name, metadata in (("other-package", True), ("mutagen", False)):
+                source, digest = self.mutagen_archive(Path(directory), "1.48.1", name, metadata)
+                with self.assertRaises(ValueError):
+                    mutagen_entries(source, digest, "1.48.1")
+
     @patch("package_controlled_payloads.elf_dependencies", return_value=["libmediandk.so"])
     def test_platform_media_ndk_is_not_shadowed_by_termux_shim(self, unused):
         roots = {"usr/bin/ffmpeg": Entry(elf(), "ffmpeg")}
