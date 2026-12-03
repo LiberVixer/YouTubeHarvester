@@ -21,6 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.liberivixer.youtubeharvester.quick.QuickDownloadIntegration
+import com.liberivixer.youtubeharvester.download.legacyStoragePermissions
 import com.liberivixer.youtubeharvester.ui.YouTubeHarvesterApp
 import com.liberivixer.youtubeharvester.ui.LocaleController
 import com.liberivixer.youtubeharvester.ui.theme.YouTubeHarvesterTheme
@@ -124,11 +125,10 @@ class MainActivity : ComponentActivity() {
             ) {
                 add(Manifest.permission.POST_NOTIFICATIONS)
             }
-            if (
-                Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
-                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
-            ) {
-                add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            for (permission in legacyStoragePermissions(Build.VERSION.SDK_INT)) {
+                if (ContextCompat.checkSelfPermission(this@MainActivity, permission) != PackageManager.PERMISSION_GRANTED) {
+                    add(permission)
+                }
             }
         }
         if (permissions.isNotEmpty()) permissionLauncher.launch(permissions.toTypedArray())

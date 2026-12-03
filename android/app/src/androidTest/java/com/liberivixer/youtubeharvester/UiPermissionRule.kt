@@ -4,13 +4,14 @@ import android.Manifest
 import android.os.Build
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.rules.ExternalResource
+import com.liberivixer.youtubeharvester.download.legacyStoragePermissions
 
 /** Grant app permissions before launching Compose, not over its first frame. */
 class UiPermissionRule : ExternalResource() {
     override fun before() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val permissions = buildList {
-            if (Build.VERSION.SDK_INT <= 28) add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            addAll(legacyStoragePermissions(Build.VERSION.SDK_INT))
             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
         }
         for (permission in permissions) {

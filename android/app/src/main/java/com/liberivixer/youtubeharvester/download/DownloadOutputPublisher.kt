@@ -1,6 +1,5 @@
 package com.liberivixer.youtubeharvester.download
 
-import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
@@ -135,8 +134,9 @@ class DownloadOutputPublisher(private val context: Context) {
     @Suppress("DEPRECATION")
     private suspend fun publishLegacy(source: File, fileName: String, onCreated: suspend (String) -> Unit, checkCancelled: () -> Unit): String {
         check(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
-                PackageManager.PERMISSION_GRANTED,
+            legacyStoragePermissions(Build.VERSION.SDK_INT).all {
+                ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+            },
         ) { text(R.string.publisher_storage_permission) }
         val directory = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
