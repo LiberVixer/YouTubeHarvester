@@ -1,0 +1,5 @@
+gradle.beforeProject { project ->
+    project.plugins.withId('com.android.application') {
+        project.extensions.getByName('android').installation.installOptions.addAll(['-r', '-g'])
+    }
+}

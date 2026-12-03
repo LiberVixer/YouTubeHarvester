@@ -2,10 +2,10 @@ name: Android validation and release
 
 on:
   pull_request:
-    paths: ['android/**', '.github/workflows/android.yml', '.github/scripts/install_android_sdk.sh', '.github/scripts/run_android_device_tests.sh']
+    paths: ['android/**', '.github/workflows/android.yml', '.github/scripts/*android*']
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml', '.github/scripts/install_android_sdk.sh', '.github/scripts/run_android_device_tests.sh']
+    paths: ['android/**', '.github/workflows/android.yml', '.github/scripts/*android*']
     tags: ['android-v*']
   workflow_dispatch:
 

@@ -2,8 +2,8 @@
 set -euo pipefail
 
 API="${1:?Android API level is required}"
-PACKAGE="com.liberivixer.youtubeharvester.debug"
 [[ "$API" =~ ^[0-9]+$ ]]
+python3 -m unittest discover -s ../.github/scripts -p 'test_android_device_results.py' -v
 
 # Retry dependency resolution only; execute the actual device tests once.
 for attempt in 1 2 3; do
@@ -16,13 +16,9 @@ for attempt in 1 2 3; do
     sleep 5
 done
 
-./gradlew installDebug installDebugAndroidTest --no-daemon
-if [ "$API" -le 28 ]; then
-    adb shell pm grant "$PACKAGE" android.permission.WRITE_EXTERNAL_STORAGE
-elif [ "$API" -ge 33 ]; then
-    adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS
-fi
-adb shell am force-stop "$PACKAGE"
-./gradlew connectedDebugAndroidTest \
+started="$(date +%s)"
+./gradlew --init-script ../.github/scripts/android_test_install.gradle connectedDebugAndroidTest \
     -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.liberivixer.youtubeharvester.RequiresExternalFixture \
     --no-daemon
+python3 ../.github/scripts/check_android_device_results.py \
+    app/build/outputs/androidTest-results/connected/debug "$API" --since "$started"
