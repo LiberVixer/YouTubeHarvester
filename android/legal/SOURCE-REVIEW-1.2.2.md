@@ -22,7 +22,12 @@ license templates or from a new download checksum alone.
 
 The current application archive contains the complete Android application and
 build scripts, including the skip controls and updated extractor integration.
-The compilation input commit is `26965d77f231df5536be41c2e55c1d5d4799e90b`.
+The compilation input commit is `50a02fab17119d999808b760aaf840f8be464163`.
+The corrected application explicitly requests both legacy storage permissions
+through API 28 and checks both before publishing to Downloads. Two focused
+regression tests cover legacy and modern Android versions. The signed candidates
+were matched to the frozen unsigned build inputs; both permissions were also
+checked in each packaged manifest, not inferred from source declarations alone.
 Release-only documentation added afterwards does not change those APK bytes.
 
 The original yt-dlp 2026.11.23 preferred source tar is retained in
@@ -45,8 +50,12 @@ packager checks the exact APK/source hashes and binds the final release
 commit; it must not substitute a rebuilt or newly signed candidate silently.
 
 Local evidence: `android/build/release-1.2.2-source-review/` contains the
-resolved dependency graph comparison and `SOURCE-DELTA-VERIFIED.json`.
+resolved dependency graph comparison and `SOURCE-DELTA-FIXED-R2-VERIFIED.json`.
 The public machine-readable decision preserves the conclusions and hashes.
+
+Corrected-build CI passed 151 JVM tests and 36 API 26 / 38 API 35 debug emulator
+tests. Three external-fixture tests were explicitly excluded. Emulator evidence
+does not replace acceptance of these exact signed APKs on physical devices.
 
 No fresh physical ARM/16-KB or LDPlayer 1.2.2 acceptance is claimed. Whole
 upstream byte-reproducible/offline rebuilding and patent/legal warranties are

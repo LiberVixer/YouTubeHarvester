@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "version": "1.2.2",
   "versionCode": 120200,
-  "reviewedApplicationCommit": "26965d77f231df5536be41c2e55c1d5d4799e90b",
-  "compiledAndroidTree": "6d750c7ad78c146021affe6c6fceedd1e66da876",
+  "reviewedApplicationCommit": "50a02fab17119d999808b760aaf840f8be464163",
+  "compiledAndroidTree": "64e288df336cafb2ab2afe8763bc378a55ebee08",
   "sourceArchiveSha256": "c6b90687e95251082a1a261053aa4ba2bfcb302edd2099261c45868877cf907f",
   "sourceArchiveBytes": 1745961172,
   "apkSha256": {
-    "arm64-v8a": "5d5f9e3a191ebc0d50cb3f2050cf0a2e6c68f9bf4c9ac6b9746b13bc10145fca",
-    "armeabi-v7a": "79c94f53507dd8d76c2fcee0eef7534a0203c20f34bfd6ce724078952ff79a4e",
-    "x86": "52269b1abac2c1cb53c54bad951295ffd7ebdf426a745d3ee834617a9b92c045",
-    "x86_64": "4b214ee135287847aada7e36a84d679b428130103687224a88e47e8cdebf3044"
+    "arm64-v8a": "81809fe490b3c2baf14f620981e413338c64f077b7dfe674897a9720c7e8b49d",
+    "armeabi-v7a": "309a4dbb605ee55124300e07bf23bd3eba01d6ecc3e38d1d51a6ae71f2826926",
+    "x86": "dc86795382e6e022caf8831e2018ba796c8c74082f2946e79d6cbf2d6ce41180",
+    "x86_64": "08630503d0a67e46320bb817bf8f21da67a02e49f0256a22c51b8df7c1bd73a0"
   },
   "completeCorrespondingSourcesVerified": true,
   "remaining": [],
@@ -30,7 +30,16 @@
     "ytDlpVersion": "2026.11.23",
     "ytDlpPreferredSourceSha256": "8f757547e94c723415fd82bb5da857d8e1b24be2e34218890dfaac134907723e",
     "allApksMatchApprovedSigningCertificate": true,
-    "allBundledYtDlpFilesMatchReviewedRawResource": true
+    "allBundledYtDlpFilesMatchReviewedRawResource": true,
+    "legacyReadWritePermissionsThroughApi28Verified": true,
+    "androidJvmTests": 151,
+    "debugEmulatorTests": {
+      "run": 47148774852,
+      "api26Passed": 36,
+      "api35Passed": 38,
+      "failures": 0,
+      "externalFixtureTestsExcluded": 3
+    }
   },
   "limitations": [
     "This delta review reuses the substantive 1.2.1 preferred-source/notice closure only for producer inputs whose identities and binary hashes were rechecked unchanged. Hash checks alone are not a fresh substantive source review.",
@@ -43,10 +52,14 @@
   "deferredDeviceChecks": [
     "Fresh 1.2.2 LDPlayer acceptance",
     "Physical ARM devices",
-    "API 26/35 devices",
+    "Physical API 26/35 devices (debug emulators passed)",
     "16 KB device",
     "Full beta migration",
     "TalkBack"
   ],
-  "publicationAuthorizedByThisReport": false
+  "publicationAuthorizedByThisReport": false,
+  "reviewedApplicationChanges": [
+    "Request both READ_EXTERNAL_STORAGE and WRITE_EXTERNAL_STORAGE through API 28; check both before legacy publication",
+    "Two storage-permission regression tests; legacy/modern emulator coverage"
+  ]
 }
