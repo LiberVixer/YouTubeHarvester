@@ -1,4 +1,4 @@
-# YouTube Harvester 1.2.1
+# YouTube Harvester 1.2.2
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="YouTube Harvester 标志" width="128">
@@ -19,17 +19,17 @@
 
 适用于 **Linux、Windows 和 Android** 的多语言下载工具：监控 YouTube/Rutube 频道，下载单个 YouTube/Rutube/VK 视频，管理队列、归档、计划任务，并可选发送文件或通知到 Telegram。
 
-## 1.2.1 版本
+## 1.2.2 版本
 
-文档更新：**2026-10-05**。
+2026-12-03. **1.2.2** 正在准备中；新文件验证完成前，已发布的稳定版仍为 **1.2.1**。预览使用 **FoxicMP 0.2.3**：Linux 使用 Qt，Windows 使用 Classic。源码包含边下载边播放、元数据优先、重新打开播放器、批量添加队列、动态统计和等待网络恢复。保留用户设置及原有截图。
 
-当前源码与本地软件包均为 **1.2.1**，不含 beta/prerelease 标记。Android 使用 `versionCode 120100`；内部调试构建保留 `-debug`。Windows 已从与 Linux 相同的最新桌面源码重新构建，包含 Rutube 和中断后恢复修复。
+Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
+TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
+Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.04 x64).
+Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
+Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-**Linux、Windows 和 Android 稳定版 1.2.1。** 桌面软件包和四种 APK 不含 beta/prerelease 标记。公开 APK 使用永久发布证书签名。
-
-Linux 与 Windows 共用 Python/yt-dlp 下载引擎；旧 Bash 仅作为已禁用历史代码保留。
-
-[版本验证记录](docs/version-1.2.1-20261003.md) · [1.2.1 发布准备](docs/releases/1.2.1.md).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 ## 桌面功能
 
@@ -231,9 +231,9 @@ PROXY_URL=127.0.0.1:9050
 
 | 组件 | 桌面开发 / Windows | Android |
 | --- | --- | --- |
-| yt-dlp | 2026.08.19 | 2026.08.19 |
-| FFmpeg / FFprobe | 9.0.2 | 7.1.1 |
-| Deno / QuickJS | Deno 2.9.7 | QuickJS 2026-06-04 |
+| yt-dlp | 2026.11.23 | 2026.11.23 |
+| FFmpeg / FFprobe | 9.1 | 7.1.1 |
+| Deno / QuickJS | Deno 2.9.8 | QuickJS 2026-06-04 |
 | PyQt5 / Compose BOM | PyQt5 5.15.11 | Compose 2026.09.00 |
 | Qt runtime | Linux 5.15.19 / Windows 5.15.2 | - |
 | Room / WorkManager | - | 2.8.5 / 2.12.0 |
@@ -252,14 +252,14 @@ Android 保留上游 Python 3.12.11、OpenSSL 3.5.2、FFmpeg 7.1.1；兼容重�
 Linux:
 
 ```bash
-packaging/build_release.sh 1.2.1 1.2.1
+packaging/build_release.sh 1.2.2 1.2.2
 ```
 
 Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 `
-  -Version 1.2.1 -MsiVersion 1.2.1
+  -Version 1.2.2 -MsiVersion 1.2.2
 ```
 
 Android (JDK 17, Android SDK, Gradle Wrapper):

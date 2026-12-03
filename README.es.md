@@ -1,4 +1,4 @@
-# YouTube Harvester 1.2.1
+# YouTube Harvester 1.2.2
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="Logotipo de YouTube Harvester" width="128">
@@ -19,17 +19,17 @@
 
 Descargador multilingüe para **Linux, Windows y Android**: seguimiento de canales YouTube/Rutube, vídeos individuales YouTube/Rutube/VK, cola, archivo, programación y envío opcional a Telegram.
 
-## Versión 1.2.1
+## Versión 1.2.2
 
-Documentación actualizada: **2026-10-05**.
+2026-12-03. **1.2.2** está en preparación; **1.2.1** sigue siendo la versión estable publicada hasta verificar los nuevos archivos. La vista previa usa **FoxicMP 0.2.3**: Qt en Linux, Classic en Windows. Incluye reproducción durante la descarga, metadatos prioritarios, reapertura, listas en la cola, estadísticas dinámicas y espera de recuperación de red. Se conservan ajustes y capturas.
 
-Código y paquetes locales: **1.2.1**, sin beta/prerelease. Android usa `versionCode 120100`; las compilaciones internas conservan `-debug`. Windows se recompiló con el mismo código actual de Linux, incluyendo Rutube y recuperación tras interrupciones.
+Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
+TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
+Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.04 x64).
+Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
+Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-**Versión estable 1.2.1 para Linux, Windows y Android.** Paquetes PC y cuatro APK disponibles sin beta/prerelease. Los APK públicos usan el certificado permanente.
-
-Linux y Windows comparten el motor Python/yt-dlp; el Bash antiguo queda solo como código heredado desactivado.
-
-[Verificación de versiones](docs/version-1.2.1-20261003.md) · [Preparación de 1.2.1](docs/releases/1.2.1.md).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 ## Funciones de Escritorio
 
@@ -241,9 +241,9 @@ Versiones revisadas del proyecto, no garantía para todas las instalaciones ni a
 
 | Componente | Desarrollo PC / Windows | Android |
 | --- | --- | --- |
-| yt-dlp | 2026.08.19 | 2026.08.19 |
-| FFmpeg / FFprobe | 9.0.2 | 7.1.1 |
-| Deno / QuickJS | Deno 2.9.7 | QuickJS 2026-06-04 |
+| yt-dlp | 2026.11.23 | 2026.11.23 |
+| FFmpeg / FFprobe | 9.1 | 7.1.1 |
+| Deno / QuickJS | Deno 2.9.8 | QuickJS 2026-06-04 |
 | PyQt5 / Compose BOM | PyQt5 5.15.11 | Compose 2026.09.00 |
 | Qt runtime | Linux 5.15.19 / Windows 5.15.2 | - |
 | Room / WorkManager | - | 2.8.5 / 2.12.0 |
@@ -262,14 +262,14 @@ Etiquetas PC `v*`; Android `android-v<versionName>`, flujo separado. La firma p�
 Linux:
 
 ```bash
-packaging/build_release.sh 1.2.1 1.2.1
+packaging/build_release.sh 1.2.2 1.2.2
 ```
 
 Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 `
-  -Version 1.2.1 -MsiVersion 1.2.1
+  -Version 1.2.2 -MsiVersion 1.2.2
 ```
 
 Android (JDK 17, Android SDK, Gradle Wrapper):

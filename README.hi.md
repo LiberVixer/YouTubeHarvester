@@ -1,4 +1,4 @@
-# YouTube Harvester 1.2.1
+# YouTube Harvester 1.2.2
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="YouTube Harvester लोगो" width="128">
@@ -19,17 +19,17 @@
 
 **Linux, Windows और Android** के लिए बहुभाषी डाउनलोडर: YouTube/Rutube चैनल निगरानी, अलग YouTube/Rutube/VK वीडियो, कतार, संग्रह, समय-सारणी और वैकल्पिक Telegram फ़ाइलें या सूचनाएँ।
 
-## संस्करण 1.2.1
+## संस्करण 1.2.2
 
-दस्तावेज़ अद्यतन: **2026-10-05**।
+2026-12-03. **1.2.2** की तैयारी जारी है; नए पैकेज की जाँच तक प्रकाशित स्थिर संस्करण **1.2.1** है। पूर्वावलोकन में **FoxicMP 0.2.3** है: Linux पर Qt, Windows पर Classic। स्रोत में डाउनलोड के दौरान प्लेबैक, प्राथमिक मेटाडेटा, दोबारा खोलना, सूची से कतार, लाइव आँकड़े और नेटवर्क लौटने का इंतज़ार शामिल हैं। सेटिंग और स्क्रीनशॉट सुरक्षित हैं।
 
-वर्तमान स्रोत और स्थानीय पैकेज **1.2.1** हैं, beta/prerelease के बिना। Android में `versionCode 120100`; आंतरिक debug बिल्ड में `-debug` रहता है। Windows को Linux के समान वर्तमान स्रोत से बनाया गया, जिसमें Rutube और बाधित डाउनलोड के बाद पुनर्प्राप्ति शामिल है।
+Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
+TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
+Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.04 x64).
+Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
+Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-**Linux, Windows और Android के लिए स्थिर संस्करण 1.2.1।** डेस्कटॉप पैकेज और चार APK बिना beta/prerelease के उपलब्ध हैं। सार्वजनिक APK स्थायी रिलीज़ प्रमाणपत्र से हस्ताक्षरित हैं।
-
-Linux और Windows समान Python/yt-dlp इंजन उपयोग करते हैं; पुराना Bash केवल बंद विरासत कोड है।
-
-[संस्करण सत्यापन](docs/version-1.2.1-20261003.md) · [1.2.1 की तैयारी](docs/releases/1.2.1.md).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 ## डेस्कटॉप सुविधाएँ
 
@@ -237,9 +237,9 @@ PROXY_URL=127.0.0.1:9050
 
 | घटक | डेस्कटॉप विकास / Windows | Android |
 | --- | --- | --- |
-| yt-dlp | 2026.08.19 | 2026.08.19 |
-| FFmpeg / FFprobe | 9.0.2 | 7.1.1 |
-| Deno / QuickJS | Deno 2.9.7 | QuickJS 2026-06-04 |
+| yt-dlp | 2026.11.23 | 2026.11.23 |
+| FFmpeg / FFprobe | 9.1 | 7.1.1 |
+| Deno / QuickJS | Deno 2.9.8 | QuickJS 2026-06-04 |
 | PyQt5 / Compose BOM | PyQt5 5.15.11 | Compose 2026.09.00 |
 | Qt runtime | Linux 5.15.19 / Windows 5.15.2 | - |
 | Room / WorkManager | - | 2.8.5 / 2.12.0 |
@@ -258,14 +258,14 @@ Android में upstream Python 3.12.11, OpenSSL 3.5.2 और FFmpeg 7.1.1 क
 Linux:
 
 ```bash
-packaging/build_release.sh 1.2.1 1.2.1
+packaging/build_release.sh 1.2.2 1.2.2
 ```
 
 Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 `
-  -Version 1.2.1 -MsiVersion 1.2.1
+  -Version 1.2.2 -MsiVersion 1.2.2
 ```
 
 Android (JDK 17, Android SDK, Gradle Wrapper):

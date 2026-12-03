@@ -290,4 +290,7 @@
     <string name="transfer_failed">Error de transferencia: compruebe la contraseña, el archivo y el acceso al almacenamiento</string>
     <string name="transfer_archive_error">Restaure el acceso a los archivos o actualice su disponibilidad antes de exportar</string>
     <string name="transfer_pending">Datos importados; reinicie la aplicación para completar los ajustes. No repita la importación.</string>
+    <string name="skip_title">¿Omitir esta descarga?</string>
+    <string name="skip_later">Omitir, pero descargar más tarde</string>
+    <string name="skip_archive">Omitir y marcar como descargado</string>
 </resources>

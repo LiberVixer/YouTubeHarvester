@@ -1,0 +1,165 @@
+{
+  "date": "2026-11-29",
+  "harvesterVersion": "1.2.1",
+  "playerVersion": "0.2.1",
+  "windowsQtLaunched": false,
+  "allInstalledAcceptanceComplete": false,
+  "linux": {
+    "installed": true,
+    "installation": {
+      "target": "/home/redmin/.local/share/yt-harvester/app-1.2.1-foxicmp021-20261129",
+      "deb": "/home/redmin/YTD/dist/yt-harvester_1.2.1+foxicmp021.20261129_amd64.deb",
+      "debSha256": "5e0f839cb7f236fe8024877d37ba13494102b1792ed289814d5ac097f8c36453",
+      "settingsBefore": {
+        "/home/redmin/YTD/.env": "351bfaca2e63d57ee723b9aba2ee8d038a645b850304336364e162b60ec14c23",
+        "/home/redmin/.config/YTD/settings.json": "4ada60e1ccb83a8f637daf8bbcead09f4b17add3079ddc82660a2507d23a8b00",
+        "/home/redmin/.config/YTD/schedules.json": "b8c0b264515f4563931c7b11839db68f8ed28cefbfdf90c7235b258b73c23630",
+        "/home/redmin/YTD/channel_rules.json": "767d999c6c20c575ddfc4c7923da95cbe37057cb1eb1dc6e883644964afab472",
+        "/home/redmin/YTD/channels.txt": "321a5d64e27b434fd83e0b3336d8b419bc050d7c74fe210423f8647192ead7e9",
+        "/home/redmin/YTD/queue.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "/home/redmin/YTD/yt_archive.txt": "bb25145b4422bbcabfe2b836c99a7f9abfa2dcf6732159154b072c87d397fa1b",
+        "/home/redmin/YTD/archive_details.jsonl": "0a686c2c3cd29a22ab29b0d3dac4072522ecb309ecb2bfa708c3d4c2aea962a8"
+      },
+      "installed": true,
+      "rollback": "/home/redmin/YTD/dist/qa/harvester-install-021-20261129/linux-backup",
+      "settingsUnchanged": true,
+      "launcher": "/home/redmin/.local/bin/yt-harvester",
+      "desktop": "/home/redmin/.local/share/applications/yt-harvester.desktop",
+      "playerSha256": "583af73d7994c910d550ce7b0ed630edb38ccdd30ab6e423d385a74350f874e7"
+    },
+    "normalLaunch": {
+      "oldPid": 1842027,
+      "newPid": 3088700,
+      "launcher": "/home/redmin/.local/bin/yt-harvester",
+      "commandLine": [
+        "/home/redmin/.local/share/yt-harvester/app-1.2.1-foxicmp021-20261129/.venv/bin/python",
+        "/home/redmin/.local/share/yt-harvester/app-1.2.1-foxicmp021-20261129/tray_launcher.py",
+        "--show-main",
+        ""
+      ]
+    },
+    "acceptance": {
+      "passed": true,
+      "installedHarvester": "/home/redmin/.local/share/yt-harvester/app-1.2.1-foxicmp021-20261129/start_tray.sh",
+      "player": "/home/redmin/.local/share/yt-harvester/app-1.2.1-foxicmp021-20261129/FoxicMP/foxicmp-qt",
+      "playerOverride": false,
+      "formatIds": [
+        "134",
+        "140-8"
+      ],
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "audioRms": 323.2975583587372,
+      "settingsUnchanged": true
+    },
+    "report": "/home/redmin/YTD/dist/qa/harvester-install-021-20261129/linux-installed-metadata-02/report.json"
+  },
+  "windows": {
+    "installed": true,
+    "installation": {
+      "playerSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7",
+      "settingsUnchanged": true,
+      "exeSha256": "feae53d4a1647f61776859d74fc81934d8691fe326e8ff3a94fb343ebd40ac3d",
+      "installerExitCode": 0,
+      "installedExe": "C:\\Users\\User\\AppData\\Local\\Programs\\YouTube Harvester\\YouTubeHarvester.exe",
+      "player": "C:\\Users\\User\\AppData\\Local\\Programs\\YouTube Harvester\\FoxicMP\\FoxicMP64.exe",
+      "settingsBefore": {
+        "C:\\FoxBroxer\\Prg\\FoxicMP\\FoxicMP64.ini": "34198e80b87ece4468a2bf9c5ded55591102dad4375e28ad7a68fc0acce1dff5",
+        "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\schedules.json": null,
+        "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\.env": "237a1518f175ff17cb6ac2b705bfb373a1cc9be53487678ffbaa011ab7639d34",
+        "C:\\FoxBroxer\\Prg\\FoxicMPq\\FoxicMPQt.ini": "823ccafa625b1b9e5d9cb216ed8bacb579fd3195193ce0dddd8805ebe69ebd68",
+        "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\settings.json": "20abe5284602284e9af37d0d476b6890715800ea78162747e29b60750b8aac29",
+        "C:\\Users\\User\\AppData\\Local\\YouTubeHarvester\\settings.json": null
+      },
+      "windowsQtModified": false,
+      "settingsAfter": {
+        "C:\\FoxBroxer\\Prg\\FoxicMP\\FoxicMP64.ini": "34198e80b87ece4468a2bf9c5ded55591102dad4375e28ad7a68fc0acce1dff5",
+        "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\schedules.json": null,
+        "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\.env": "237a1518f175ff17cb6ac2b705bfb373a1cc9be53487678ffbaa011ab7639d34",
+        "C:\\FoxBroxer\\Prg\\FoxicMPq\\FoxicMPQt.ini": "823ccafa625b1b9e5d9cb216ed8bacb579fd3195193ce0dddd8805ebe69ebd68",
+        "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\settings.json": "20abe5284602284e9af37d0d476b6890715800ea78162747e29b60750b8aac29",
+        "C:\\Users\\User\\AppData\\Local\\YouTubeHarvester\\settings.json": null
+      },
+      "backup": "C:\\Users\\User\\AppData\\Local\\YTD-FoxicMP-QA\\20261129-install-021\\rollback"
+    },
+    "settingsFinalChecks": [
+      {
+        "unchanged": true,
+        "path": "C:\\FoxBroxer\\Prg\\FoxicMP\\FoxicMP64.ini"
+      },
+      {
+        "unchanged": true,
+        "path": "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\schedules.json"
+      },
+      {
+        "unchanged": true,
+        "path": "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\.env"
+      },
+      {
+        "unchanged": true,
+        "path": "C:\\FoxBroxer\\Prg\\FoxicMPq\\FoxicMPQt.ini"
+      },
+      {
+        "unchanged": true,
+        "path": "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\settings.json"
+      },
+      {
+        "unchanged": true,
+        "path": "C:\\Users\\User\\AppData\\Local\\YouTubeHarvester\\settings.json"
+      }
+    ],
+    "acceptanceStatus": "PENDING_AUDIO_AND_UNLOCKED_DESKTOP",
+    "firstAttempt": {
+      "passed": false,
+      "installedHarvester": "C:\\Users\\User\\AppData\\Local\\Programs\\YouTube Harvester\\YouTubeHarvester.exe",
+      "player": "C:\\FoxBroxer\\Prg\\FoxicMP\\FoxicMP64.exe",
+      "playerOverride": false,
+      "formatIds": [
+        "134",
+        "140-8"
+      ],
+      "audioRms": 0.0,
+      "settingsUnchanged": true,
+      "phase": "live-extraction-and-download"
+    },
+    "firstAttemptReport": "/home/redmin/YTD/dist/qa/harvester-install-021-20261129/windows-installed-metadata-01/report.json",
+    "desktop": {
+      "accessible": false,
+      "winerror": 5
+    },
+    "audioOutputs": [
+      {
+        "id": "{0.0.0.00000000}.{0c80045d-5a61-4a6c-83bb-38eb477cae87}",
+        "name": "Колонки HYUNDAI (Realtek High Definition Audio)",
+        "default": true
+      },
+      {
+        "id": "{0.0.0.00000000}.{3bcdbf2f-a5f7-48d1-b563-aee82a824332}",
+        "name": "Наушники RAZER (7- High Definition Audio Device)",
+        "default": false
+      }
+    ],
+    "audioInvestigation": {
+      "resolved": false,
+      "playerVolumePercent": 25,
+      "playerMuted": false,
+      "bufferDurationMs": 3000,
+      "savedDirectSoundGuid": "0c80045d-5a61-4a6c-83bb-38eb477cae87",
+      "defaultDeviceGuidMatchesSaved": true,
+      "sourceFirstTenSecondsRms": [
+        1451.99,
+        849.83,
+        664.39,
+        1458.43,
+        1508.99,
+        1347.61,
+        3368.74,
+        2485.54,
+        3416.18,
+        1615.11
+      ],
+      "nextCheck": "Repeat loopback sampling on both endpoints during real installed Harvester playback after unlocking Windows; preserve volume and device settings."
+    },
+    "bundleProfileRestored": true
+  }
+}

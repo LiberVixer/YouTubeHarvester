@@ -5,6 +5,12 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 
 object DownloadServiceController {
+    fun skip(context: Context, jobId: String, markDownloaded: Boolean) {
+        ContextCompat.startForegroundService(context, Intent(context, DownloadForegroundService::class.java)
+            .setAction(DownloadForegroundService.ACTION_SKIP)
+            .putExtra(DownloadForegroundService.EXTRA_JOB_ID, jobId)
+            .putExtra("mark_downloaded", markDownloaded))
+    }
     fun start(context: Context) {
         val intent = Intent(context, DownloadForegroundService::class.java).setAction(DownloadForegroundService.ACTION_RUN)
         ContextCompat.startForegroundService(context, intent)

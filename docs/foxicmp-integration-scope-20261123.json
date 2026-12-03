@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "harvester-linux-qt-windows-classic-20261123",
+  "date": "2026-11-23",
+  "scope": "Progressive playback and Harvester download integration only",
+  "requiredEditions": ["linux-qt", "windows-classic"],
+  "excludedEditions": {
+    "windows-qt": "Excluded by the user's explicit rule of 2026-11-23; historical evidence is retained, not counted as active acceptance."
+  },
+  "uninstallAuthorized": false,
+  "userSettingsChangesAuthorized": false,
+  "standaloneWindowsQtProductCancelled": false,
+  "newRuntimePassesFromScopeChange": 0,
+  "retiredWorkIds": ["P16.C350.02"],
+  "requirements": {"FX": 14, "AT": 16},
+  "frozenInputs": [
+    {
+      "path": "docs/ProgressiveRequiredMediaMatrix.json",
+      "sha256": "cd45d0f0075fea12b095c8d53294d2d1940e85854854f33650773147f7efb37d"
+    },
+    {
+      "path": "docs/ProgressiveExpandedMediaMatrix-2026-11-22.json",
+      "sha256": "87f97f9f15887e596b89ca5134e98048d7323edcb6942eb21efef65dd2ababb9"
+    },
+    {
+      "path": "docs/ProgressiveAcceptanceScenarios-2026-11-22.json",
+      "sha256": "183d016adc96ce8e059147a7888d35180c9c49ce895202afa65aad861b392b56"
+    }
+  ],
+  "counts": {
+    "inheritedProfileDefinitions": 143,
+    "inheritedEditionCellsBefore": 429,
+    "inheritedEditionCellsActive": 286,
+    "expandedRows": 619,
+    "expandedPositiveRows": 600,
+    "expandedOtherRows": 19,
+    "expandedEditionCellsBefore": 1857,
+    "expandedEditionCellsActive": 1238,
+    "expandedHistoricalPassCellsActive": 10,
+    "expandedNotTestedCellsActive": 1228,
+    "resourceBudgetCellsBefore": 2286,
+    "resourceBudgetCellsActive": 1524,
+    "scenarioTemplates": 106,
+    "variantsBefore": 369,
+    "variantsActive": 368,
+    "variantEditionCellsBefore": 1093,
+    "variantEditionCellsActive": 729,
+    "variantEditionCellsActiveByEdition": {"linux-qt": 364, "windows-classic": 365}
+  },
+  "excludedVariants": [
+    {"scenarioId": "AT-14.PACKAGES-INSTALL", "variant": "windows-qt-exe-msi"}
+  ],
+  "countingRules": [
+    "Filter each row and variant by actual edition applicability, not by multiplying all variants by two.",
+    "Test rows, edition cells, behavioral variants and development work IDs are different denominators.",
+    "Do not add format cells to behavioral cells as a universal completion percentage.",
+    "A removed requirement is retired with a reason, never marked done.",
+    "Frozen definitions and previous Windows Qt results remain byte-identical historical evidence.",
+    "The bounded installed Classic format check does not accept every exact expanded media row."
+  ]
+}

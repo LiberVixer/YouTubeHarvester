@@ -1,4 +1,4 @@
-# YouTube Harvester 1.2.1
+# YouTube Harvester 1.2.2
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="Logo YouTube Harvester" width="128">
@@ -19,17 +19,17 @@
 
 Téléchargeur multilingue pour **Linux, Windows et Android** : suivi des chaînes YouTube/Rutube, vidéos individuelles YouTube/Rutube/VK, file, archives, programmation et envoi facultatif vers Telegram.
 
-## Version 1.2.1
+## Version 1.2.2
 
-Documentation actualisée : **2026-10-05**.
+2026-12-03. La version **1.2.2** est en préparation ; **1.2.1** reste la version stable publiée jusqu'à la vérification des nouveaux fichiers. L'aperçu utilise **FoxicMP 0.2.3** : Qt sous Linux, Classic sous Windows. Les sources incluent la lecture pendant le téléchargement, les métadonnées prioritaires, la réouverture, l'ajout de listes à la file, les statistiques dynamiques et l'attente du réseau. Les réglages et captures sont conservés.
 
-Les sources et paquets locaux utilisent **1.2.1**, sans beta/prerelease. Android : `versionCode 120100` ; les builds internes conservent `-debug`. Windows a été recompilé depuis les mêmes sources actuelles que Linux, avec Rutube et la reprise après interruption.
+Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
+TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
+Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.04 x64).
+Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
+Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-**Version stable 1.2.1 pour Linux, Windows et Android.** Paquets PC et quatre APK disponibles sans beta/prerelease. Les APK publics utilisent le certificat permanent.
-
-Linux et Windows partagent le moteur Python/yt-dlp ; l'ancien Bash reste uniquement du code historique désactivé.
-
-[Vérification des versions](docs/version-1.2.1-20261003.md) · [Préparation de 1.2.1](docs/releases/1.2.1.md).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 ## Fonctions Sur PC
 
@@ -241,9 +241,9 @@ Versions examinées du projet, pas garantie pour chaque installation ni affirmat
 
 | Composant | Développement PC / Windows | Android |
 | --- | --- | --- |
-| yt-dlp | 2026.08.19 | 2026.08.19 |
-| FFmpeg / FFprobe | 9.0.2 | 7.1.1 |
-| Deno / QuickJS | Deno 2.9.7 | QuickJS 2026-06-04 |
+| yt-dlp | 2026.11.23 | 2026.11.23 |
+| FFmpeg / FFprobe | 9.1 | 7.1.1 |
+| Deno / QuickJS | Deno 2.9.8 | QuickJS 2026-06-04 |
 | PyQt5 / Compose BOM | PyQt5 5.15.11 | Compose 2026.09.00 |
 | Qt runtime | Linux 5.15.19 / Windows 5.15.2 | - |
 | Room / WorkManager | - | 2.8.5 / 2.12.0 |
@@ -262,14 +262,14 @@ Tags PC `v*` ; Android `android-v<versionName>`, workflow distinct. La signature
 Linux:
 
 ```bash
-packaging/build_release.sh 1.2.1 1.2.1
+packaging/build_release.sh 1.2.2 1.2.2
 ```
 
 Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 `
-  -Version 1.2.1 -MsiVersion 1.2.1
+  -Version 1.2.2 -MsiVersion 1.2.2
 ```
 
 Android (JDK 17, Android SDK, Gradle Wrapper):

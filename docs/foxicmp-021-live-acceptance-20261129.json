@@ -1,0 +1,883 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-29",
+  "playerVersion": "0.2.1",
+  "scope": "Fresh source Harvester GUI, Linux Qt and Windows Classic; isolated QA profiles. Windows requests routed through Linux SOCKS bridges.",
+  "installedHarvesterRebuilt": false,
+  "installedUserPlayersReplaced": false,
+  "windowsQtLaunched": false,
+  "packageVerification": {
+    "result": "PASS",
+    "files": 30
+  },
+  "regressionTests": {
+    "run": 100,
+    "skipped": 5,
+    "result": "OK",
+    "batches": [
+      100
+    ]
+  },
+  "universalFormatAcceptance": false,
+  "limitations": [
+    "Results apply only to the listed source URLs and actual formats, not all media or all player profiles.",
+    "Preview refusal is an injected unavailable executable, not a native probe refusal.",
+    "Cover is accepted as metadata, not rendered by the progressive player; final embedding is verified separately.",
+    "Buffer starvation is induced by suspending the real writer, not by disconnecting the Windows network.",
+    "Temporary source media are retained; filesClosed receipts are required before any future deletion."
+  ],
+  "cases": [
+    {
+      "name": "linux-youtube-complete-02",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "formats": [
+        "134",
+        "140"
+      ],
+      "platform": "linux-qt",
+      "mode": "complete",
+      "playerSha256": "583af73d7994c910d550ce7b0ed630edb38ccdd30ab6e423d385a74350f874e7",
+      "apiStages": [
+        "playing-before-complete",
+        "waiting-without-data",
+        "resumed-with-data",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": true,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": null,
+      "audioRms": 92.33107257993505,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        0,
+        0,
+        0
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "3054b5504bb870d4b9e842ea9c13f714f3647af13e6c5739c55906acc95a3d46",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-complete-02/report.json",
+      "reportSha256": "a88e4dae3026f0b2eefe97b56c59070a9b3507b550a95d9dbe4989d31b9ecc44",
+      "error": null
+    },
+    {
+      "name": "linux-rutube-complete-03",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://rutube.ru/video/3eac3b4561676c17df9132a9a1e62e3e/",
+      "formats": [
+        "m3u8-662-1",
+        "m3u8-662-1"
+      ],
+      "platform": "linux-qt",
+      "mode": "complete",
+      "playerSha256": "583af73d7994c910d550ce7b0ed630edb38ccdd30ab6e423d385a74350f874e7",
+      "apiStages": [
+        "playing-before-complete",
+        "waiting-without-data",
+        "resumed-with-data",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": true,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": null,
+      "audioRms": 979.317226003495,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        0,
+        0,
+        0
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "5bbdb82a173039f56bbe6fc05e45f66fbf7c7b2c36849fda577da743d78d66e6",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-rutube-complete-03/report.json",
+      "reportSha256": "5f6ddf0f7dca597c77941bb9bd0d2cf09a21736b48cf7681e79562c5067aa9ec",
+      "error": null
+    },
+    {
+      "name": "linux-vk-complete-03",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://vk.com/video-77521_162222515",
+      "formats": [
+        "dash_sep-2",
+        "dash_sep-4"
+      ],
+      "platform": "linux-qt",
+      "mode": "complete",
+      "playerSha256": "583af73d7994c910d550ce7b0ed630edb38ccdd30ab6e423d385a74350f874e7",
+      "apiStages": [
+        "playing-before-complete",
+        "waiting-without-data",
+        "resumed-with-data",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": true,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": null,
+      "audioRms": 3869.9450268658384,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        0,
+        0,
+        0
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "b589c23ddb1cbf35ce525d8693505d276b292525520d10dbf8836f6e80a9e80d",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-vk-complete-03/report.json",
+      "reportSha256": "4cf31acbff109cb9c30e1de9968057b77b4f93a33578669eeb656fcc12955a01",
+      "error": null
+    },
+    {
+      "name": "linux-youtube-chapters-subs-02",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aircAruvnKk",
+      "formats": [
+        "134",
+        "140-8"
+      ],
+      "platform": "linux-qt",
+      "mode": "complete",
+      "playerSha256": "583af73d7994c910d550ce7b0ed630edb38ccdd30ab6e423d385a74350f874e7",
+      "apiStages": [
+        "playing-before-complete",
+        "waiting-without-data",
+        "resumed-with-data",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": true,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": null,
+      "audioRms": 319.469185286341,
+      "chaptersAtSource": 12,
+      "finalChapters": 12,
+      "finalSubtitleStreams": 1,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        1,
+        1,
+        1
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mov_text",
+        "bin_data",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "c8c2904a7ca7d9b0e10a30f0489ce616fe30c78068108a27dcf7218f3b72642c",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-chapters-subs-02/report.json",
+      "reportSha256": "364a571e3fe4bb6524bdf380008c9b86f877c15945809465e11ebe8b0e5d002a",
+      "error": null
+    },
+    {
+      "name": "linux-youtube-cancel-03",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "formats": [
+        "134",
+        "140"
+      ],
+      "platform": "linux-qt",
+      "mode": "cancel",
+      "playerSha256": "583af73d7994c910d550ce7b0ed630edb38ccdd30ab6e423d385a74350f874e7",
+      "apiStages": [
+        "playing-before-complete",
+        "cancel-filesClosed"
+      ],
+      "bufferStarvationExercised": false,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": null,
+      "audioRms": 86.37191911913429,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 0,
+      "subtitleCountsDuringPlayback": [
+        0
+      ],
+      "finalCodecs": [],
+      "finalMediaSha256": null,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-cancel-03/report.json",
+      "reportSha256": "858361983f2d6cb8511422beebab5b333ecb9f366db9f41102baa4bdcf4c62ae",
+      "error": null
+    },
+    {
+      "name": "linux-youtube-refusal-01",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "formats": [
+        "134",
+        "140"
+      ],
+      "platform": "linux-qt",
+      "mode": "refuse-preview",
+      "playerSha256": "583af73d7994c910d550ce7b0ed630edb38ccdd30ab6e423d385a74350f874e7",
+      "apiStages": [],
+      "bufferStarvationExercised": false,
+      "filesClosed": false,
+      "previewFailureInjection": {
+        "executable": "/bin/false",
+        "exitCode": 1,
+        "realPlayerProbe": false
+      },
+      "noReaderCreated": true,
+      "downloadContinuedAfterPreviewRefusal": true,
+      "backendExitCode": 0,
+      "playerExitCode": null,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": null,
+      "audioRms": null,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "3054b5504bb870d4b9e842ea9c13f714f3647af13e6c5739c55906acc95a3d46",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-refusal-01/report.json",
+      "reportSha256": "4e201d024e80cc9fc5c313922c3f64b786a95bc817f97fb05480561659a74c15",
+      "error": null
+    },
+    {
+      "name": "windows-vk-complete-07",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://vk.com/video-77521_162222515",
+      "formats": [
+        "dash_sep-2",
+        "dash_sep-4"
+      ],
+      "platform": "windows-classic",
+      "mode": "complete",
+      "playerSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7",
+      "apiStages": [
+        "playing-before-complete",
+        "waiting-without-data",
+        "resumed-with-data",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": true,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": {
+        "physical": 0,
+        "injected": 0,
+        "mouseMoves": 0,
+        "monitorStopped": true,
+        "error": null
+      },
+      "audioRms": 2512.705859352622,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        0,
+        0,
+        0
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "b589c23ddb1cbf35ce525d8693505d276b292525520d10dbf8836f6e80a9e80d",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-final/windows-vk-complete-07/report.json",
+      "reportSha256": "a5d52c8605b7fc31467b5d87b67776a15924dd1df10b46c3e937bd4f386b6e5e",
+      "error": null
+    },
+    {
+      "name": "windows-youtube-complete-09",
+      "status": "NOT_ACCEPTED",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "formats": [
+        "134",
+        "140"
+      ],
+      "platform": "windows-classic",
+      "mode": "complete",
+      "playerSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7",
+      "apiStages": [
+        "playing-before-complete",
+        "waiting-without-data",
+        "resumed-with-data",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": true,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 1,
+      "settingsUnchanged": true,
+      "inputEventCounts": {
+        "physical": 205,
+        "injected": 16,
+        "mouseMoves": 28841,
+        "monitorStopped": true,
+        "error": null
+      },
+      "audioRms": 130.31061037798622,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        0,
+        0,
+        0
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "3054b5504bb870d4b9e842ea9c13f714f3647af13e6c5739c55906acc95a3d46",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-final/windows-youtube-complete-09/report.json",
+      "reportSha256": "7ba4c435db43015591e832e06b85b74ecd83697482e5e7d2f4e15254eb9acefa",
+      "error": null
+    },
+    {
+      "name": "windows-rutube-complete-05",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://rutube.ru/video/3eac3b4561676c17df9132a9a1e62e3e/",
+      "formats": [
+        "m3u8-662-1",
+        "m3u8-662-1"
+      ],
+      "platform": "windows-classic",
+      "mode": "complete",
+      "playerSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7",
+      "apiStages": [
+        "playing-before-complete",
+        "waiting-without-data",
+        "resumed-with-data",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": true,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": {
+        "physical": 0,
+        "injected": 0,
+        "mouseMoves": 0,
+        "monitorStopped": true,
+        "error": null
+      },
+      "audioRms": 2921.0531100725616,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        0,
+        0,
+        0
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "5bbdb82a173039f56bbe6fc05e45f66fbf7c7b2c36849fda577da743d78d66e6",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-final/windows-rutube-complete-05/report.json",
+      "reportSha256": "d9f605cb91b3647d663f703e140f16e9fdc0714eb38a80bf8d4b184515f37141",
+      "error": null
+    },
+    {
+      "name": "windows-youtube-cancel-01",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "formats": [
+        "134",
+        "140"
+      ],
+      "platform": "windows-classic",
+      "mode": "cancel",
+      "playerSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7",
+      "apiStages": [
+        "playing-before-complete",
+        "cancel-filesClosed"
+      ],
+      "bufferStarvationExercised": false,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": {
+        "physical": 0,
+        "injected": 0,
+        "mouseMoves": 0,
+        "monitorStopped": true,
+        "error": null
+      },
+      "audioRms": 172.2927551557716,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 0,
+      "subtitleCountsDuringPlayback": [
+        0
+      ],
+      "finalCodecs": [],
+      "finalMediaSha256": null,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-final/windows-youtube-cancel-01/report.json",
+      "reportSha256": "0052b7a8a938e083736da5b9c76c03cefdfbf894ece79593bfa63dbc672eb1d6",
+      "error": null
+    },
+    {
+      "name": "windows-youtube-refusal-01",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "formats": [
+        "134",
+        "140"
+      ],
+      "platform": "windows-classic",
+      "mode": "refuse-preview",
+      "playerSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7",
+      "apiStages": [],
+      "bufferStarvationExercised": false,
+      "filesClosed": false,
+      "previewFailureInjection": {
+        "executable": "C:\\Users\\User\\AppData\\Local\\YTD-FoxicMP-QA\\20261129-021\\windows-youtube-refusal-01\\refused-player.exe",
+        "exitCode": null,
+        "windowsError": 193,
+        "realPlayerProbe": false
+      },
+      "noReaderCreated": true,
+      "downloadContinuedAfterPreviewRefusal": true,
+      "backendExitCode": 0,
+      "playerExitCode": null,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": {
+        "physical": 0,
+        "injected": 0,
+        "mouseMoves": 0,
+        "monitorStopped": true,
+        "error": null
+      },
+      "audioRms": null,
+      "chaptersAtSource": 0,
+      "finalChapters": 0,
+      "finalSubtitleStreams": 0,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "3054b5504bb870d4b9e842ea9c13f714f3647af13e6c5739c55906acc95a3d46",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-final/windows-youtube-refusal-01/report.json",
+      "reportSha256": "be87d36ec6d8ecf3685954ad384f3245a0fbbcb563bb64ad64a60cdfa6565583",
+      "error": null
+    },
+    {
+      "name": "windows-youtube-chapters-subs-01",
+      "status": "PASS",
+      "functionalPassed": true,
+      "sourceUrl": "https://www.youtube.com/watch?v=aircAruvnKk",
+      "formats": [
+        "134",
+        "140-8"
+      ],
+      "platform": "windows-classic",
+      "mode": "complete",
+      "playerSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7",
+      "apiStages": [
+        "playing-before-complete",
+        "writer-complete",
+        "explicit-release-after-complete",
+        "complete-filesClosed"
+      ],
+      "bufferStarvationExercised": false,
+      "filesClosed": true,
+      "previewFailureInjection": null,
+      "noReaderCreated": null,
+      "downloadContinuedAfterPreviewRefusal": null,
+      "backendExitCode": 0,
+      "playerExitCode": 0,
+      "driverExitCode": 0,
+      "settingsUnchanged": true,
+      "inputEventCounts": {
+        "physical": 0,
+        "injected": 0,
+        "mouseMoves": 0,
+        "monitorStopped": true,
+        "error": null
+      },
+      "audioRms": 362.998009550328,
+      "chaptersAtSource": 12,
+      "finalChapters": 12,
+      "finalSubtitleStreams": 1,
+      "finalAttachedPicStreams": 1,
+      "subtitleCountsDuringPlayback": [
+        1,
+        1
+      ],
+      "finalCodecs": [
+        "h264",
+        "aac",
+        "mov_text",
+        "bin_data",
+        "mjpeg"
+      ],
+      "finalMediaSha256": "c8c2904a7ca7d9b0e10a30f0489ce616fe30c78068108a27dcf7218f3b72642c",
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-final/windows-youtube-chapters-subs-01/report.json",
+      "reportSha256": "44caa6c7a4f78e5dae734ab8a2101d53d0a67a282110391134df27b7f95b86b7",
+      "error": null
+    }
+  ],
+  "retainedUnacceptedAttempts": [
+    {
+      "name": "linux-rutube-complete-01",
+      "error": "native API: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-rutube-complete-01/report.json",
+      "reportSha256": "50f0caa16e87422ad3eac8e97eeeae76e9d962a40b8ee0f50cb25f76f00d4d36"
+    },
+    {
+      "name": "linux-rutube-complete-02",
+      "error": "filesClosed after complete: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-rutube-complete-02/report.json",
+      "reportSha256": "f3a20144aa2cb951f95aec2f937930bf08cc6afc4f504e8b9f951fde80f8f548"
+    },
+    {
+      "name": "linux-vk-complete-01",
+      "error": "filesClosed after complete: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-vk-complete-01/report.json",
+      "reportSha256": "8aff351fa1b3688e4c647daf613e96cdd95375caea56032b50a747f6569b5dcb"
+    },
+    {
+      "name": "linux-vk-complete-02",
+      "error": "",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-vk-complete-02/report.json",
+      "reportSha256": "5a8f6288e6001748bb804763d691ecff33ef90c7918a6d7dc3b6c740e6fd3319"
+    },
+    {
+      "name": "linux-youtube-cancel-01",
+      "error": "filesClosed after cancel: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-cancel-01/report.json",
+      "reportSha256": "4486d9d755fa3a5df37598cb3216c2c94ade75003e9a632fa997ee4c94f87e7f"
+    },
+    {
+      "name": "linux-youtube-cancel-02",
+      "error": "filesClosed after cancel: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-cancel-02/report.json",
+      "reportSha256": "af228e62894f82afe9858a5353680aa7e72d71b50cc2c872193070e0ced04606"
+    },
+    {
+      "name": "linux-youtube-chapters-subs-01",
+      "error": "live manifest: {'state': 'sleep', 'network_waiting': False, 'network_retry_at': 0, 'channel_url': '[url] 'channel_name': 'Очередь', 'current_type': '', 'videos_status': 'idle', 'shorts_status': 'idle', 'streams_status': 'idle', 'video_title': '', 'active_media': None, 'video_thumbnail': '', 'download_percent': '', 'download_speed': '', 'download_eta': '', 'download_size': '', 'download_stage': '', 'foxicmp_manifest': '', 'foxicmp_ready': False, 'foxicmp_reason': '', 'channels_total': 0, 'channels_checked': 0, 'run_started_at': 1795926003, 'last_run_completed_at': 1795926032, 'last_run_stopped': False, 'last_run_new_count': 0, 'last_run_failed_count': 2, 'last_run_videos': 0, 'last_run_shorts': 0, 'last_run_streams': 0, 'last_run_queue': 0, 'last_run_channels_total': 0, 'last_run_channels_checked': 0, 'last_download_at': '', 'stop_requested': False, 'updated_at': 1795926032}",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-chapters-subs-01/report.json",
+      "reportSha256": "8bb4e93390ee8ca6fcd3b5f16c902c014d806070bf52aa516632f93a8da8d1ed"
+    },
+    {
+      "name": "linux-youtube-complete-01",
+      "error": "filesClosed after complete: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/linux-youtube-complete-01/report.json",
+      "reportSha256": "f8c0113a90e846ca330b72dc303b90634e5913802262cbb74423d3ea3293c53c"
+    },
+    {
+      "name": "windows-rutube-complete-01",
+      "error": null,
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-rutube-complete-01/report.json",
+      "reportSha256": "b2459b43cee225e652d8fd88ff5f94e46392d2dd73ebc413a0d78a625aedcd3d"
+    },
+    {
+      "name": "windows-rutube-complete-02",
+      "error": null,
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-rutube-complete-02/report.json",
+      "reportSha256": "381c9d3e9ccc7baed238dc791ae912089d2b36da0929c9abcf2328da42263d79"
+    },
+    {
+      "name": "windows-vk-complete-01",
+      "error": "live manifest: {'state': 'searching', 'network_waiting': True, 'network_retry_at': 0, 'channel_url': '[url] 'channel_name': 'Очередь', 'current_type': 'queue', 'videos_status': 'idle', 'shorts_status': 'idle', 'streams_status': 'idle', 'video_title': '', 'active_media': None, 'video_thumbnail': '', 'download_percent': '', 'download_speed': '', 'download_eta': '', 'download_size': '', 'download_stage': '', 'foxicmp_manifest': '', 'foxicmp_ready': False, 'foxicmp_reason': '', 'channels_total': 0, 'channels_checked': 0, 'run_started_at': 1795927700, 'last_run_completed_at': 0, 'last_run_stopped': False, 'last_run_new_count': 0, 'last_run_failed_count': 0, 'last_run_videos': 0, 'last_run_shorts': 0, 'last_run_streams': 0, 'last_run_queue': 0, 'last_run_channels_total': 0, 'last_run_channels_checked': 0, 'last_download_at': '', 'stop_requested': False, 'updated_at': 1795927847}",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-vk-complete-01/report.json",
+      "reportSha256": "a56b7ddeab2b745e6fa94af5852f0f401f7d55052aa73ac5fcbd4f35191bfcb3"
+    },
+    {
+      "name": "windows-vk-complete-02",
+      "error": "live manifest: {'state': 'searching', 'network_waiting': True, 'network_retry_at': 1795928047, 'channel_url': '[url] 'channel_name': 'Очередь', 'current_type': 'queue', 'videos_status': 'idle', 'shorts_status': 'idle', 'streams_status': 'idle', 'video_title': '', 'active_media': None, 'video_thumbnail': '', 'download_percent': '', 'download_speed': '', 'download_eta': '', 'download_size': '', 'download_stage': '', 'foxicmp_manifest': '', 'foxicmp_ready': False, 'foxicmp_reason': '', 'channels_total': 0, 'channels_checked': 0, 'run_started_at': 1795927892, 'last_run_completed_at': 0, 'last_run_stopped': False, 'last_run_new_count': 0, 'last_run_failed_count': 0, 'last_run_videos': 0, 'last_run_shorts': 0, 'last_run_streams': 0, 'last_run_queue': 0, 'last_run_channels_total': 0, 'last_run_channels_checked': 0, 'last_download_at': '', 'stop_requested': False, 'updated_at': 1795928017}",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-vk-complete-02/report.json",
+      "reportSha256": "f88648c57d9d2564508ade56b8ebfcc3abf003839608ef421abddf8ad91c3c20"
+    },
+    {
+      "name": "windows-vk-complete-03",
+      "error": null,
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-vk-complete-03/report.json",
+      "reportSha256": "2bb7713052e95f331cb165ba81b4a8ec69ef12f22362bd3ea3087f006a469d05"
+    },
+    {
+      "name": "windows-vk-complete-04",
+      "error": "native API: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-vk-complete-04/report.json",
+      "reportSha256": "5e5c76ac0d96282c6202574b8d77714890139bf7f90c5ae069c0cd50457ca157"
+    },
+    {
+      "name": "windows-vk-complete-05",
+      "error": "native API: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-vk-complete-05/report.json",
+      "reportSha256": "3308cd320d733d0f3afa6bc352fdf80cc360c6bda72e932f75ee9822bdcd1e06"
+    },
+    {
+      "name": "windows-vk-complete-06",
+      "error": "native API: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-vk-complete-06/report.json",
+      "reportSha256": "167eb17bd9efef2accc30f7062c667d6f4ee974c48aafe09c85bab480d5a4cd9"
+    },
+    {
+      "name": "windows-youtube-complete-01",
+      "error": "Harvester window: []",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-youtube-complete-01/report.json",
+      "reportSha256": "abb83a01b045ee29bf33f662c0c49cd894b34dfe46d41244ccac818cfeceb040"
+    },
+    {
+      "name": "windows-youtube-complete-02",
+      "error": null,
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-youtube-complete-02/report.json",
+      "reportSha256": "d58e8a297159e8183d521ab39d7c0d89c7f2b0b0d3e36d577df3a6c013c3970c"
+    },
+    {
+      "name": "windows-youtube-complete-03",
+      "error": "player complete: {'version': 1, 'ok': True, 'active': False, 'sessionId': '48dcc7cc671d49f99c1453a9203fceb2', 'state': 'error', 'error': 'Writer failed', 'schemaVersion': 2, 'generation': '1', 'revision': '86', 'writerInstanceId': 'a254f11a15ee47e3b751209832f6cb25', 'metadata': {'chapters': [], 'coverResourceId': 'cover', 'revision': '1', 'title': 'Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film'}, 'cover': {'resourceId': 'cover', 'required': False, 'rendered': False, 'fileOpened': False, 'state': 'ignored', 'warningCode': 'cover-display-unavailable', 'warning': 'Cover metadata accepted; image rendering is not enabled for this profile'}, 'segments': False, 'videoContainer': 'fmp4', 'audioContainer': 'fmp4', 'mediaMode': 'separate-fmp4-h264-aac-lc', 'videoCodec': 'h264', 'audioCodec': 'aac-lc', 'decoderIoBytes': {'video': '3119443', 'audio': '2161066'}, 'mediaTracks': [{'index': 0, 'id': 'video', 'kind': 'video', 'label': '', 'language': '', 'codec': 'h264', 'container': 'fmp4', 'default': False, 'required': True, 'ready': True, 'state': 'ready', 'errorCode': '', 'error': '', 'decoderIoBytes': '3119443'}, {'index': 1, 'id': 'audio', 'kind': 'audio', 'label': '', 'language': '', 'codec': 'aac-lc', 'container': 'fmp4', 'default': False, 'required': True, 'ready': True, 'state': 'ready', 'errorCode': '', 'error': '', 'decoderIoBytes': '2161066'}], 'subtitleTracks': [], 'released': True, 'readerId': 'c94778fc8c691d1387fb4a71f40d9349'}",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-youtube-complete-03/report.json",
+      "reportSha256": "559ce0efc05e6a60a1dd31cb73a7b06f0d8b7d8db8f953d0fe638be7d388cb6c"
+    },
+    {
+      "name": "windows-youtube-complete-04",
+      "error": null,
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence/windows-youtube-complete-04/report.json",
+      "reportSha256": "481fcb439d55db063f68de1f8800d4177e9c08e73aa0c1a93f348bcb65fee821"
+    },
+    {
+      "name": "windows-rutube-complete-03",
+      "error": "Harvester PID: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-completed/windows-rutube-complete-03/report.json",
+      "reportSha256": "a68145e135290f45874e79d553f3b9231bed349ee7b26d2ffbe2836c0420d6bf"
+    },
+    {
+      "name": "windows-rutube-complete-04",
+      "error": null,
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-completed/windows-rutube-complete-04/report.json",
+      "reportSha256": "eeba5048e74629f1d8a453081f8c5939e867a1284ca073e4b5dde38b04fec39d"
+    },
+    {
+      "name": "windows-youtube-complete-05",
+      "error": "{'state': 'stopped', 'network_waiting': False, 'network_retry_at': 0, 'channel_url': '[url] 'channel_name': 'Очередь', 'current_type': '', 'videos_status': 'idle', 'shorts_status': 'idle', 'streams_status': 'idle', 'video_title': 'Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film', 'active_media': {'id': 'aqz-KE-bpKQ', 'source': 'youtube', 'token': 'bf6ecf7aa30f4e033b0b268c938015bc'}, 'video_thumbnail': 'C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\YTD-FoxicMP-QA\\\\20261129-021\\\\windows-youtube-complete-05\\\\temp\\\\foxicmp-sessions\\\\a0747aab96c94cb6adaf56ef098a0d35\\\\cover.jpg', 'download_percent': '', 'download_speed': '', 'download_eta': '', 'download_size': '', 'download_stage': '', 'foxicmp_manifest': '', 'foxicmp_ready': False, 'foxicmp_reason': 'Просмотр текущей загрузки завершён', 'channels_total': 0, 'channels_checked': 0, 'run_started_at': 1795930134, 'last_run_completed_at': 1795930230, 'last_run_stopped': True, 'last_run_new_count': 0, 'last_run_failed_count': 0, 'last_run_videos': 0, 'last_run_shorts': 0, 'last_run_streams': 0, 'last_run_queue': 0, 'last_run_channels_total': 0, 'last_run_channels_checked': 0, 'last_download_at': '', 'stop_requested': True, 'updated_at': 1795930230}",
+      "userPaused": true,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-completed/windows-youtube-complete-05/report.json",
+      "reportSha256": "614a07921a0e259381c06272d31f7bef8ca4686ce4edb9acfce8fa1e14904547"
+    },
+    {
+      "name": "windows-youtube-complete-06",
+      "error": null,
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-completed/windows-youtube-complete-06/report.json",
+      "reportSha256": "8a4884e44b70cadd953ed5cbc459da74b17a947a61b4e2a0c325d447425d23a3"
+    },
+    {
+      "name": "windows-youtube-complete-07",
+      "error": "Harvester PID: None",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-completed/windows-youtube-complete-07/report.json",
+      "reportSha256": "f63628e47414843e8ffe84127c058112e6d47966ab1bdb831b947974c16ddb0f"
+    },
+    {
+      "name": "windows-youtube-complete-08",
+      "error": "Command '['C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\YTD-FoxicMP-QA\\\\20261122\\\\harvester-build-20261122\\\\source\\\\.venv\\\\Scripts\\\\python.exe', 'C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\YTD-FoxicMP-QA\\\\20261129-021\\\\source\\\\tests\\\\capture_windows_preview.py', '14028268', '6220', 'C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\YTD-FoxicMP-QA\\\\20261129-021\\\\windows-youtube-complete-08\\\\harvester-play.png']' returned non-zero exit status 1.",
+      "userPaused": false,
+      "report": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-completed/windows-youtube-complete-08/report.json",
+      "reportSha256": "136370456b64138836bd15fabee0b5d4be1c25bbe4fc81968d098ed22361689e"
+    }
+  ],
+  "settingsPreservation": {
+    "authorizedCurrentSettingsUnchanged": true,
+    "guard": "/home/redmin/YTD/dist/qa/foxicmp-021-20261129/windows-evidence-final/settings-final-guard-resume-02.json",
+    "guardSha256": "a7fe41dc5db007ba9ef8ea7ab3ea87de577bd6756d9220f8049c769d76b357f2",
+    "guardedPaths": [
+      {
+        "path": "C:\\Users\\User\\AppData\\Local\\YouTubeHarvester\\settings.json",
+        "before": null,
+        "unchanged": true,
+        "after": null
+      },
+      {
+        "path": "C:\\FoxBroxer\\Prg\\FoxicMPq\\FoxicMPQt.ini",
+        "before": "823ccafa625b1b9e5d9cb216ed8bacb579fd3195193ce0dddd8805ebe69ebd68",
+        "unchanged": true,
+        "after": "823ccafa625b1b9e5d9cb216ed8bacb579fd3195193ce0dddd8805ebe69ebd68"
+      },
+      {
+        "path": "C:\\FoxBroxer\\Prg\\FoxicMP\\FoxicMP64.ini",
+        "before": "34198e80b87ece4468a2bf9c5ded55591102dad4375e28ad7a68fc0acce1dff5",
+        "unchanged": true,
+        "after": "34198e80b87ece4468a2bf9c5ded55591102dad4375e28ad7a68fc0acce1dff5"
+      },
+      {
+        "path": "C:\\Users\\User\\AppData\\Local\\Programs\\YouTube Harvester\\YouTubeHarvester.exe",
+        "before": "903706c829e96d8d5f6e19f399e7b65fb558cbeac9a862937afdc959803a17f7",
+        "unchanged": true,
+        "after": "903706c829e96d8d5f6e19f399e7b65fb558cbeac9a862937afdc959803a17f7"
+      },
+      {
+        "path": "C:\\Users\\User\\AppData\\Roaming\\YouTubeHarvester\\settings.json",
+        "before": "20abe5284602284e9af37d0d476b6890715800ea78162747e29b60750b8aac29",
+        "unchanged": true,
+        "after": "20abe5284602284e9af37d0d476b6890715800ea78162747e29b60750b8aac29"
+      }
+    ],
+    "checkpoint": {
+      "backup": "C:\\Users\\User\\AppData\\Local\\YTD-FoxicMP-QA\\20261129-021\\settings-checkpoint-resume-02",
+      "created": "2026-11-29T16:11:09.7366807+03:00",
+      "changesSinceOriginal": [
+        {
+          "current": "823ccafa625b1b9e5d9cb216ed8bacb579fd3195193ce0dddd8805ebe69ebd68",
+          "path": "C:\\FoxBroxer\\Prg\\FoxicMPq\\FoxicMPQt.ini",
+          "original": "2986671d7e60c373805e56e10f32f82152f322a7056a03934a88189b5b4bc744"
+        },
+        {
+          "current": "34198e80b87ece4468a2bf9c5ded55591102dad4375e28ad7a68fc0acce1dff5",
+          "path": "C:\\FoxBroxer\\Prg\\FoxicMP\\FoxicMP64.ini",
+          "original": "6cc8ea51b97ee8219e8136b2d8c5bf5311a52486caaf27d305822f757f9c5d0f"
+        }
+      ],
+      "baseline": "C:\\Users\\User\\AppData\\Local\\YTD-FoxicMP-QA\\20261129-021\\settings-baseline-resume-02.json",
+      "userRequestedCurrentSettings": true
+    }
+  },
+  "passedCount": 11,
+  "functionalPassedCount": 12,
+  "expectedCount": 12,
+  "allListedCasesAccepted": false,
+  "requestedRemainingChecks": {
+    "expectedCount": 4,
+    "cleanAcceptedCount": 4,
+    "allCleanAccepted": true
+  }
+}

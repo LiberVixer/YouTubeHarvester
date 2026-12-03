@@ -56,3 +56,5 @@ run-cf-direct-test.sh
 watch-throne-final-test.sh
 xray-*
 shuval-site/
+# Local player installation; do not publish binaries without their release/source set.
+/FoxicMP/

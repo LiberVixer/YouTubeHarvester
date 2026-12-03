@@ -59,8 +59,8 @@ android {
         applicationId = "com.liberivixer.youtubeharvester"
         minSdk = 26
         targetSdk = 37
-        versionCode = 120100
-        versionName = "1.2.1"
+        versionCode = 120200
+        versionName = "1.2.2"
         buildConfigField("String", "YTDLP_VERSION", "\"${ytDlp.getProperty("version")}\"")
         buildConfigField("String", "YTDLP_SHA256", "\"${ytDlp.getProperty("sha256")}\"")
 

@@ -283,4 +283,7 @@
     <string name="transfer_failed">迁移失败：请检查密码、文件和存储访问权限</string>
     <string name="transfer_archive_error">导出前请恢复存档文件访问权限，或刷新其可用性</string>
     <string name="transfer_pending">记录已导入；请重启应用以完成设置恢复。不要重复导入。</string>
+    <string name="skip_title">跳过此下载？</string>
+    <string name="skip_later">跳过，稍后下载</string>
+    <string name="skip_archive">跳过并标记为已下载</string>
 </resources>

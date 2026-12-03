@@ -70,6 +70,7 @@ class DownloadForegroundService : Service() {
             stopSelf()
         })
     private val cancelledJobs = Collections.synchronizedSet(mutableSetOf<String>())
+    private val skippedJobs = mutableMapOf<String, Boolean>()
     private val pausedJobs = Collections.synchronizedSet(mutableSetOf<String>())
     private val phaseLock = Any()
     private var currentPhase = DownloadStatus.INITIALIZING
@@ -100,6 +101,14 @@ class DownloadForegroundService : Service() {
         serviceScope.launch {
             try {
                 when (intent?.action ?: ACTION_RUN) {
+                    ACTION_SKIP -> intent?.getStringExtra(EXTRA_JOB_ID)?.let { id ->
+                        val job = database.downloadJobDao().get(id)
+                        if (job != null && job.toModel().status.canPause &&
+                            synchronized(phaseLock) { currentJobId != id || currentPhase.canPause }) {
+                            skippedJobs[id] = intent.getBooleanExtra("mark_downloaded", false)
+                            cancelJob(id)
+                        }
+                    }
                     ACTION_CANCEL -> intent?.getStringExtra(EXTRA_JOB_ID)?.let { cancelJob(it) }
                     ACTION_PAUSE -> intent?.getStringExtra(EXTRA_JOB_ID)?.let { pauseJob(it) }
                     ACTION_RESUME -> intent?.getStringExtra(EXTRA_JOB_ID)?.let { id ->
@@ -521,6 +530,27 @@ class DownloadForegroundService : Service() {
     }
 
     private suspend fun markCancelled(job: DownloadJobEntity) {
+        val markDownloaded = skippedJobs.remove(job.jobId)
+        if (markDownloaded != null) {
+            val timestamp = System.currentTimeMillis()
+            database.withTransaction {
+                if (markDownloaded) {
+                    database.markedMediaDao().insert(
+                        com.liberivixer.youtubeharvester.data.db.MarkedMediaEntity(job.source, job.mediaId, timestamp),
+                    )
+                    database.queueDao().delete(job.source, job.mediaId)
+                } else {
+                    database.queueDao().insertIfMissing(com.liberivixer.youtubeharvester.data.db.QueueEntity(
+                        source = job.source, mediaId = job.mediaId, url = job.url, title = job.title,
+                        channel = job.channel, contentType = job.contentType, originChannelId = job.originChannelId,
+                        thumbnailUrl = job.thumbnailUrl, resolution = job.resolution, selected = false,
+                        status = "CANCELLED", audioJson = job.audioJson, subtitlesJson = job.subtitlesJson,
+                        sortOrder = database.queueDao().count(),
+                    ))
+                    database.queueDao().setSelected(job.source, job.mediaId, false)
+                }
+            }
+        }
         database.downloadJobDao().markCancelled(
             job.jobId,
             statusText(DownloadStatus.CANCELLED),
@@ -776,6 +806,7 @@ class DownloadForegroundService : Service() {
     companion object {
         const val ACTION_RUN = "com.liberivixer.youtubeharvester.action.RUN_DOWNLOADS"
         const val ACTION_CANCEL = "com.liberivixer.youtubeharvester.action.CANCEL_DOWNLOAD"
+        const val ACTION_SKIP = "com.liberivixer.youtubeharvester.action.SKIP_DOWNLOAD"
         const val ACTION_PAUSE = "com.liberivixer.youtubeharvester.action.PAUSE_DOWNLOAD"
         const val ACTION_RESUME = "com.liberivixer.youtubeharvester.action.RESUME_DOWNLOAD"
         const val EXTRA_JOB_ID = "download_job_id"

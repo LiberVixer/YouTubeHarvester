@@ -76,7 +76,7 @@ ISO_639_2_CODES = {
 
 MEDIA_FILE_RE = re.compile(
     r"^(?P<base>.*?) \[(?:(?P<source>[A-Za-z0-9_.:-]+)\] \[)?(?P<video_id>[^]]+)\] "
-    r"\[(?P<type>videos|shorts|streams|queue)\] \[[^]]+\]\.mp4$"
+    r"\[(?P<type>videos|shorts|streams|queue)\] \[[^]]+\]\.(?:mp4|mkv)$"
 )
 
 MISSING_PAGE_RE = re.compile(
@@ -106,6 +106,18 @@ YOUTUBE_ACCESS_BLOCK_RE = re.compile(
 )
 HTTP_403_URL_REFRESH_RETRIES = 3
 YOUTUBE_403_FALLBACK_CLIENT = "web_embedded"
+NETWORK_ERROR_RE = re.compile(
+    r"failed to resolve|name or service not known|temporary failure in name resolution|"
+    r"getaddrinfo failed|nodename nor servname|network is unreachable|network is down|"
+    r"no route to host|connection (?:reset|refused|aborted)|remote end closed connection|"
+    r"(?:connection|connect|read|write|handshake|operation) timed out|"
+    r"(?:connect|read)timeout|timed out|winerror (?:10051|10060|10061|11001)",
+    re.IGNORECASE,
+)
+
+
+class NetworkUnavailable(RuntimeError):
+    """Retry the same operation without counting an outage as a media failure."""
 
 
 class YoutubeAccessBlocked(RuntimeError):
@@ -226,11 +238,15 @@ class Downloader:
         self.format_selector = self.build_format_selector(self.max_resolution, self.audio_tracks)
 
         self.state = "sleep"
+        self.network_waiting = False
+        self.network_retry_at = 0
         self.channel_url = ""
         self.channel_name = ""
         self.current_type = ""
         self.type_status = {"videos": "idle", "shorts": "idle", "streams": "idle"}
         self.video_title = ""
+        self.active_media = None
+        self.skipped_media = set()
         self.video_thumbnail = ""
         self.download_percent = ""
         self.download_speed = ""
@@ -244,6 +260,7 @@ class Downloader:
         self.failed_count = 0
         self.downloaded_counts = {"videos": 0, "shorts": 0, "streams": 0, "queue": 0}
         self.last_yt_dlp_return_code = 0
+        self.run_started_at = int(time.time())
         self.run_completed_at = 0
         self.archived_log = self.data_dir / f"download_{_dt.datetime.now():%Y-%m-%d_%H-%M}.log"
 
@@ -449,6 +466,8 @@ class Downloader:
             pass
         payload = {
             "state": self.state,
+            "network_waiting": self.network_waiting,
+            "network_retry_at": self.network_retry_at,
             "channel_url": self.channel_url,
             "channel_name": self.channel_name,
             "current_type": self.current_type,
@@ -456,14 +475,19 @@ class Downloader:
             "shorts_status": self.type_status["shorts"],
             "streams_status": self.type_status["streams"],
             "video_title": self.video_title,
+            "active_media": self.active_media,
             "video_thumbnail": self.video_thumbnail,
             "download_percent": self.download_percent,
             "download_speed": self.download_speed,
             "download_eta": self.download_eta,
             "download_size": self.download_size,
             "download_stage": self.download_stage,
+            "foxicmp_manifest": getattr(self, "foxicmp_manifest", ""),
+            "foxicmp_ready": getattr(self, "foxicmp_ready", False),
+            "foxicmp_reason": getattr(self, "foxicmp_reason", ""),
             "channels_total": self.channels_total,
             "channels_checked": self.channels_checked,
+            "run_started_at": self.run_started_at,
             "last_run_completed_at": self.run_completed_at,
             "last_run_stopped": self.state == "stopped",
             "last_run_new_count": sum(self.downloaded_counts.values()),
@@ -806,21 +830,25 @@ class Downloader:
                 with contextlib.suppress(OSError):
                     temporary_file.unlink()
 
-    def send_telegram_message(self, message: str) -> bool:
+    def telegram_message_payload(self, message: str, preview_url: str = "") -> dict[str, str]:
+        payload = {"chat_id": self.channel_id, "parse_mode": "HTML", "text": message}
+        if preview_url:
+            payload["link_preview_options"] = json.dumps({
+                "is_disabled": False,
+                "url": preview_url,
+                "prefer_large_media": True,
+            }, ensure_ascii=False)
+        return payload
+
+    def send_telegram_message(self, message: str, *, preview_url: str = "") -> bool:
         if not self.bot_token or not self.channel_id:
             self.log("   ❌ Telegram credentials are missing")
             return False
         if self.proxy_url:
-            return self.send_telegram_message_with_curl(message)
+            return self.send_telegram_message_with_curl(message, preview_url=preview_url)
 
         url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
-        payload = urllib.parse.urlencode(
-            {
-                "chat_id": self.channel_id,
-                "parse_mode": "HTML",
-                "text": message,
-            }
-        ).encode("utf-8")
+        payload = urllib.parse.urlencode(self.telegram_message_payload(message, preview_url)).encode("utf-8")
         request = urllib.request.Request(url, data=payload, method="POST")
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
@@ -833,7 +861,7 @@ class Downloader:
         self.log(f"   ❌ Telegram API error: {body.strip()}")
         return False
 
-    def send_telegram_message_with_curl(self, message: str) -> bool:
+    def send_telegram_message_with_curl(self, message: str, *, preview_url: str = "") -> bool:
         if not shutil.which("curl"):
             self.log("   ❌ Telegram proxy mode needs curl, but curl was not found")
             return False
@@ -843,13 +871,9 @@ class Downloader:
             "-X",
             "POST",
             f"https://api.telegram.org/bot{self.bot_token}/sendMessage",
-            "-d",
-            f"chat_id={self.channel_id}",
-            "-d",
-            "parse_mode=HTML",
-            "--data-urlencode",
-            f"text={message}",
         ]
+        for key, value in self.telegram_message_payload(message, preview_url).items():
+            command.extend(["--data-urlencode", f"{key}={value}"])
         if self.proxy_url:
             command[1:1] = ["--socks5-hostname", self.proxy_url]
         try:
@@ -966,8 +990,14 @@ class Downloader:
             file_match = re.search(r'Merging formats into "?([^"]+)"?', line) or re.search(r"Destination: (.*)", line)
             if file_match:
                 path = file_match.group(1).strip()
+                media_match = re.search(r"\[([^]]+)\] \[(?:videos|shorts|streams|queue)\]", Path(path).name)
+                if media_match:
+                    media_id = media_match.group(1)
+                    source = media_source_from_url(self.channel_url)
+                    if not self.active_media or self.active_media["id"] != media_id:
+                        self.active_media = {"id": media_id, "source": source, "token": os.urandom(16).hex()}
                 title = self.status_title_from_path(Path(path))
-                if title:
+                if title and (media_match or not getattr(self, "foxicmp_manifest", "")):
                     self.video_title = title
                 thumb = self.find_status_thumbnail(path)
                 if thumb:
@@ -983,15 +1013,81 @@ class Downloader:
         report_failure: bool = True,
         http_403_refresh_retries: int = HTTP_403_URL_REFRESH_RETRIES,
     ) -> list[str]:
+        delay = 5
+        while True:
+            self.check_stop()
+            try:
+                lines = self._run_yt_dlp_once(
+                    command, type_name, item_completed=item_completed, report_failure=report_failure,
+                    http_403_refresh_retries=http_403_refresh_retries,
+                )
+            except NetworkUnavailable:
+                self.wait_for_network_retry(delay)
+                delay = min(30, delay * 2)
+                continue
+            self.network_restored()
+            return lines
+
+    def wait_for_network_retry(self, delay: int) -> None:
+        self.check_stop()
+        if not self.network_waiting:
+            self.log("🌐 Сеть недоступна. Ожидаем восстановления; текущая проверка будет повторена.")
+        self.network_waiting = True
+        self.network_retry_at = int(time.time() + delay)
+        self.download_speed = ""
+        self.download_eta = ""
+        self.write_status()
+        deadline = time.monotonic() + delay
+        while time.monotonic() < deadline:
+            self.check_stop()
+            time.sleep(min(.25, max(0, deadline - time.monotonic())))
+        self.check_stop()
+        self.network_retry_at = 0
+        self.write_status()
+
+    def network_restored(self) -> None:
+        if self.network_waiting:
+            self.network_waiting = False
+            self.network_retry_at = 0
+            self.log("🌐 Соединение восстановлено. Продолжаем текущую проверку.")
+            self.write_status()
+
+    def _run_yt_dlp_once(
+        self,
+        command: list[str],
+        type_name: str,
+        item_completed: Callable[[list[str]], None] | None = None,
+        *,
+        report_failure: bool = True,
+        http_403_refresh_retries: int = HTTP_403_URL_REFRESH_RETRIES,
+    ) -> list[str]:
         lines: list[str] = []
         item_lines: list[str] = []
         playlist_item_started = False
+        self.active_media = None
+        skip_requested = []
+        self.foxicmp_manifest, self.foxicmp_ready, self.foxicmp_reason = "", False, ""
+        progressive_prefix = None
+        if truthy(os.environ.get("YTD_PROGRESSIVE_PLAYBACK", "0")) and "-f" in command:
+            from scripts.progressive_download import progressive_arguments
+            arguments = progressive_arguments(command)
+            if arguments is not None:
+                progressive_prefix = command[:len(command) - len(arguments)] if arguments else command[:]
+                prefix = [sys.executable, "--run-script", "progressive_download.py"] if getattr(sys, "frozen", False) else [sys.executable, str(ROOT_DIR / "scripts" / "progressive_download.py")]
+                command = prefix + arguments
+            else:
+                self.foxicmp_reason = "Предварительный просмотр недоступен для выбранной внешней команды загрузки"
+        self.write_status()
+        child_env = utf8_subprocess_env()
+        if progressive_prefix is not None:
+            child_env["YTD_PROGRESSIVE_SOURCE_PREFIX"] = json.dumps(progressive_prefix)
+        child_env["YTD_STOP_FILE"] = str(self.stop_file)
         try:
             proc = subprocess.Popen(
                 command,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                env=utf8_subprocess_env(),
+                env=child_env,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
@@ -1024,7 +1120,12 @@ class Downloader:
                     os.killpg(proc.pid, signal.SIGKILL if force else signal.SIGTERM)
             elif proc.poll() is None:
                 with contextlib.suppress(OSError):
-                    proc.kill() if force else proc.terminate()
+                    if progressive_prefix is not None:
+                        from scripts.foxicmp_windows import terminate_writer
+                        terminate_writer(proc.pid)
+                    else:
+                        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
 
         output = proc.stdout
         if output is None:
@@ -1037,10 +1138,23 @@ class Downloader:
             return lines
 
         watcher_done = threading.Event()
+        network_failed = threading.Event()
 
         def watch_stop() -> None:
             while not watcher_done.wait(0.25):
-                if not self.stop_file.exists() or proc.poll() is not None:
+                if proc.poll() is not None:
+                    continue
+                request_file = self.data_dir / "skip-request.json"
+                try:
+                    request = json.loads(request_file.read_text(encoding="utf-8"))
+                    if (self.active_media and request.get("media") == self.active_media
+                            and request.get("mode") in {"later", "archive"}
+                            and self.download_stage in {"video", "audio", "download"}):
+                        request_file.unlink(missing_ok=True)
+                        skip_requested.append(request)
+                except (OSError, ValueError, TypeError):
+                    pass
+                if not self.stop_file.exists() and not skip_requested and not network_failed.is_set():
                     continue
                 stop_child()
                 if not watcher_done.wait(3) and proc.poll() is None:
@@ -1052,12 +1166,57 @@ class Downloader:
         try:
             for raw_line in output:
                 line = fix_mojibake(raw_line.rstrip("\n"))
+                if network_failed.is_set():
+                    continue
+                if (re.match(r"^(?:ERROR:|WARNING:|\[download\]\s+Got error:)", line, re.IGNORECASE)
+                        and not re.match(r"^ERROR:\s+Postprocessing:", line, re.IGNORECASE)
+                        and NETWORK_ERROR_RE.search(line)):
+                    network_failed.set()
+                    continue
+                if (line.startswith(("[download] Downloading playlist:", "[info] Downloading "))
+                        or re.match(r"^\[download\]\s+[0-9]+(?:\.[0-9]+)?%", line)):
+                    self.network_restored()
                 if item_completed is not None and PLAYLIST_ITEM_RE.match(line):
+                    self.active_media = None
                     if playlist_item_started:
                         finish_item(item_lines)
                         item_lines = []
                     playlist_item_started = True
 
+                if line.startswith("[FoxicMP] "):
+                    try:
+                        playback = json.loads(line[len("[FoxicMP] "):])
+                        self.foxicmp_manifest = str(playback.get("manifest") or "")
+                        self.foxicmp_ready = playback.get("ready") is True
+                        reason = str(playback.get("reason") or "")
+                        if reason and reason != self.foxicmp_reason and not playback.get("manifest"):
+                            self.log("[FoxicMP] " + reason)
+                        self.foxicmp_reason = reason
+                        if playback.get("mediaId") and playback.get("title"):
+                            media_id = str(playback["mediaId"])
+                            if not self.active_media or self.active_media["id"] != media_id:
+                                self.active_media = {"id": media_id, "source": media_source_from_url(self.channel_url),
+                                                     "token": os.urandom(16).hex()}
+                            self.video_title = str(playback["title"])
+                            self.state = "downloading"
+                            self.current_type = type_name
+                            self.set_type_status(type_name, "downloading")
+                            self.download_stage = "download"
+                            total = max(0, int(playback.get("total") or 0))
+                            downloaded = max(0, int(playback.get("downloaded") or 0))
+                            if downloaded:
+                                self.network_restored()
+                            speed = max(0, float(playback.get("speed") or 0))
+                            self.download_percent = str(min(100, round(100 * downloaded / total))) if total else ""
+                            self.download_size = self.human_size(total) if total else ""
+                            self.download_speed = self.human_size(speed) + "/s" if speed else ""
+                            self.download_eta = str(round((total - downloaded) / speed)) + "s" if speed and total >= downloaded else ""
+                            if playback.get("thumbnail"):
+                                self.video_thumbnail = str(playback["thumbnail"])
+                        self.write_status()
+                    except (ValueError, TypeError):
+                        pass
+                    continue
                 self.update_status_from_line(line, type_name)
                 if not re.match(r"^\[download\]\s+[0-9]+(?:\.[0-9]+)?%", line):
                     if self.is_members_only_line(line):
@@ -1072,7 +1231,8 @@ class Downloader:
                             not VIDEO_DATA_HTTP_403_RE.search(line)
                             and (report_failure or not SUBTITLE_DOWNLOAD_ERROR_RE.search(line))
                         ):
-                            self.log(line)
+                            if not self.network_waiting or re.search(r"error:|warning:", line, re.IGNORECASE):
+                                self.log(line)
                         lines.append(line)
                         if playlist_item_started:
                             item_lines.append(line)
@@ -1091,6 +1251,35 @@ class Downloader:
                 stop_child()
             output.close()
         self.check_stop()
+        if network_failed.is_set() and not skip_requested:
+            # Completed playlist items were already committed by finish_item.
+            # Never publish this interrupted item or advance to the next channel.
+            raise NetworkUnavailable
+        if skip_requested:
+            request = skip_requested[0]
+            media = request["media"]
+            self.skipped_media.add((media["source"], media["id"]))
+            if request["mode"] == "archive":
+                self.ensure_video_in_archive(media["source"], media["id"])
+            else:
+                self.remove_video_from_archive(media["source"], media["id"])
+                url = canonical_media_url(media["source"], media["id"])
+                self.save_queue(list(dict.fromkeys([*self.read_nonempty_lines(self.queue_file), url])))
+            self.active_media = None
+            self.last_yt_dlp_return_code = 0
+            if type_name == "queue":
+                return ["[HarvesterSkip] " + request["mode"]]
+            # Restart the playlist with run-local exclusions, preserving the permanent archive.
+            retry = list(command)
+            exclusions = " & ".join(f"id != '{mid}'" for _, mid in self.skipped_media if re.fullmatch(r"[\w-]+", mid))
+            if not exclusions:
+                return []
+            if "--match-filter" in retry:
+                i = retry.index("--match-filter") + 1
+                retry[i] = f"{retry[i]} & {exclusions}"
+            else:
+                retry[1:1] = ["--match-filter", exclusions]
+            return self.run_yt_dlp(retry, type_name, item_completed=item_completed, report_failure=report_failure)
         self.last_yt_dlp_return_code = return_code
         command_source = media_source_from_url(command[-1] if command else "")
         if (
@@ -1276,27 +1465,30 @@ class Downloader:
         for line in lines:
             candidates = []
             for pattern in (
-                r'Merging formats into "?([^"]+\.mp4)"?',
-                r"Destination: (.*\.mp4)",
-                r"^\[download\] (.*\.mp4) has already been downloaded",
+                r'Merging formats into "?([^"]+\.(?:mp4|mkv))"?',
+                r"Destination: (.*\.(?:mp4|mkv))",
+                r"^\[download\] (.*\.(?:mp4|mkv)) has already been downloaded",
             ):
                 match = re.search(pattern, line)
                 if match:
                     candidates.append(match.group(1).strip())
             for item in candidates:
-                if re.search(r"\.f[0-9]+\.mp4$", item):
+                path = Path(item)
+                # Preview originals and derived files must stay pinned for readers.
+                if path.resolve().parent != self.temp_dir.resolve() or re.search(r"\.f[^.]+\.(?:mp4|mkv)$", item):
                     continue
-                found.add(Path(item))
+                found.add(path)
         return sorted(found, key=str)
 
     def downloaded_files_from_temp(self, expected_type: str) -> list[Path]:
         found: list[Path] = []
         try:
-            candidates = sorted(self.temp_dir.glob("*.mp4"), key=lambda item: item.stat().st_mtime)
+            candidates = sorted((p for p in self.temp_dir.iterdir() if p.suffix.lower() in {".mp4", ".mkv"}),
+                                key=lambda item: item.stat().st_mtime)
         except OSError:
             return found
         for path in candidates:
-            if not path.is_file() or re.search(r"\.f[0-9]+\.mp4$", path.name):
+            if not path.is_file() or re.search(r"\.f[^.]+\.(?:mp4|mkv)$", path.name):
                 continue
             match = MEDIA_FILE_RE.match(path.name)
             if expected_type and (not match or match.group("type") != expected_type):
@@ -1450,7 +1642,7 @@ class Downloader:
             if not self.telegram_enabled:
                 self.log("   🔕 Telegram отключён")
             else:
-                if self.send_telegram_message(post):
+                if self.send_telegram_message(post, preview_url=video_url):
                     self.log("   📨 Отправлено в канал")
                 else:
                     self.log("   ❌ Не отправлено в канал")
@@ -1513,7 +1705,9 @@ class Downloader:
             "-f",
             self.format_selector,
             "--merge-output-format",
-            "mp4",
+            "mp4/mkv",
+            "--remux-video",
+            "webm>mkv",
             "--write-thumbnail",
             "--embed-thumbnail",
             "--convert-thumbnails",
@@ -1581,6 +1775,8 @@ class Downloader:
             self.log(f"📥 Очередь: {url}")
             source = media_source_from_url(url)
             video_id = extract_media_id(url, source)
+            if (source, video_id) in self.skipped_media:
+                continue
             bypass_service_archive = False
             if video_id:
                 if allow_variants:
@@ -1610,6 +1806,10 @@ class Downloader:
                 command.append("--no-download-archive")
             command.append(url)
             lines = self.run_yt_dlp_with_subtitle_fallback(command, "queue")
+            if any(line.startswith("[HarvesterSkip]") for line in lines):
+                if "[HarvesterSkip] archive" in lines and manage_queue:
+                    self.remove_queued_url(url)
+                continue
             if any(YOUTUBE_ACCESS_BLOCK_RE.search(line) for line in lines):
                 if retry_failed and not manage_queue:
                     current_queue = self.read_nonempty_lines(self.queue_file)
@@ -1705,7 +1905,15 @@ class Downloader:
                 )
                 command = self.yt_dlp_base_command(output_template)
                 if is_rutube_collection(channel):
-                    ids, error = collect_ids(yt_dlp_command(), channel, type_name, self.type_limit(type_name))
+                    delay = 5
+                    while True:
+                        ids, error = collect_ids(yt_dlp_command(), channel, type_name, self.type_limit(type_name))
+                        self.check_stop()
+                        if not error or not NETWORK_ERROR_RE.search(error):
+                            self.network_restored()
+                            break
+                        self.wait_for_network_retry(delay)
+                        delay = min(30, delay * 2)
                     self.check_stop()
                     if error:
                         self.log(f"   ❌ Не удалось прочитать подборку полностью; скачивание пропущено: {error}")
@@ -1742,7 +1950,9 @@ class Downloader:
                     raise YoutubeAccessBlocked
 
                 if self.new_count == before:
-                    if any(MISSING_PAGE_RE.search(line) for line in lines):
+                    if self.last_yt_dlp_return_code != 0:
+                        self.set_type_status(type_name, "error")
+                    elif any(MISSING_PAGE_RE.search(line) for line in lines):
                         self.set_type_status(type_name, "missing")
                     else:
                         self.set_type_status(type_name, "done")
@@ -1765,7 +1975,7 @@ class Downloader:
             self.log(f"⚠️ Очистка временной папки пропущена: небезопасный путь {self.temp_dir}")
             return
         for item in self.temp_dir.iterdir():
-            if item == self.temp_marker_file:
+            if item == self.temp_marker_file or item.name == "foxicmp-sessions":
                 continue
             try:
                 if item.is_dir():
@@ -1827,6 +2037,8 @@ class Downloader:
         elif self.state != "stopped":
             self.state = "sleep"
         self.run_completed_at = int(time.time())
+        self.network_waiting = False
+        self.network_retry_at = 0
         self.current_type = ""
         self.reset_progress()
         self.write_status()
@@ -1861,6 +2073,11 @@ class Downloader:
 
     def run(self) -> int:
         self.prepare()
+        if os.name == "nt":
+            from scripts.progressive_download import recover_providers
+            from scripts.foxicmp_preview import session_roots
+            for root in session_roots(self.temp_dir):
+                recover_providers(root)
         if not self.validate_free_space():
             return self.rotate_logs(1)
         if not self.validate_telegram():
@@ -1899,14 +2116,16 @@ class Downloader:
             return self.rotate_logs(0)
 
         if self.new_count == 0:
-            self.log("   📌Новых видео не найдено")
             if self.failed_count:
+                self.log("⚠️ Проверка завершена с ошибками; отсутствие новых видео не подтверждено.")
                 self.log(f"⚠️ Были ошибки обработки: {self.failed_count}")
                 self.log("⚠️ Временная папка не очищена, чтобы не потерять файлы для повтора/ручной проверки")
-            elif self.cleanup_temp:
-                self.cleanup_temp_dir()
             else:
-                self.log("🧹 Очистка временной папки отключена")
+                self.log("   📌Новых видео не найдено")
+                if self.cleanup_temp:
+                    self.cleanup_temp_dir()
+                else:
+                    self.log("🧹 Очистка временной папки отключена")
             return self.rotate_logs(1 if self.failed_count else 0)
 
         self.log(f"✳️ Найдено новых видео: {self.new_count}")

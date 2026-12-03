@@ -384,4 +384,7 @@
     <string name="transfer_failed">Transfer failed: check the password, file and storage access</string>
     <string name="transfer_archive_error">Make archive files readable or refresh their availability before exporting</string>
     <string name="transfer_pending">Data rows imported; restart the app to finish restoring settings. Do not import again.</string>
+    <string name="skip_title">Skip this download?</string>
+    <string name="skip_later">Skip, but download later</string>
+    <string name="skip_archive">Skip and mark as downloaded</string>
 </resources>

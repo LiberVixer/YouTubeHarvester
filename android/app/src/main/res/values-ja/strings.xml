@@ -285,4 +285,7 @@
     <string name="transfer_failed">移行失敗：パスワード、ファイル、ストレージへのアクセスを確認してください</string>
     <string name="transfer_archive_error">エクスポート前にアーカイブへのアクセスを復元するか、利用状況を更新してください</string>
     <string name="transfer_pending">データはインポート済みです。設定の復元を完了するため再起動してください。再インポートしないでください。</string>
+    <string name="skip_title">このダウンロードをスキップしますか？</string>
+    <string name="skip_later">スキップして後でダウンロード</string>
+    <string name="skip_archive">スキップしてダウンロード済みにする</string>
 </resources>

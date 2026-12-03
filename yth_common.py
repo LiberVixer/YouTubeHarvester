@@ -212,6 +212,10 @@ def yt_dlp_command(allow_missing: bool = True) -> list[str]:
     managed = managed_yt_dlp_path()
     if managed.is_file():
         return [str(managed)]
+    app_dir = Path(os.environ.get("YTD_APP_DIR") or Path(__file__).resolve().parent)
+    bundled = app_dir / "tools" / "linux" / "yt-dlp"
+    if os.name != "nt" and bundled.is_file():
+        return [sys.executable, str(bundled)]
     found = shutil.which("yt-dlp")
     if found:
         return [found]
@@ -248,6 +252,65 @@ def safe_print(message: object, *, file=None) -> None:
         encoding = getattr(stream, "encoding", None) or "ascii"
         safe_text = text.encode(encoding, errors="replace").decode(encoding, errors="replace")
         print(safe_text, file=stream)
+
+
+def _redirected_windows_output(number: int):
+    if os.name != "nt":
+        return None
+    import ctypes as c
+    from ctypes import wintypes as w
+    import msvcrt
+    kernel = c.WinDLL("kernel32", use_last_error=True)
+    kernel.GetStdHandle.argtypes = [w.DWORD]
+    kernel.GetStdHandle.restype = w.HANDLE
+    kernel.GetFileType.argtypes = [w.HANDLE]
+    kernel.GetFileType.restype = w.DWORD
+    kernel.GetCurrentProcess.restype = w.HANDLE
+    kernel.DuplicateHandle.argtypes = [w.HANDLE, w.HANDLE, w.HANDLE, c.POINTER(w.HANDLE), w.DWORD, w.BOOL, w.DWORD]
+    kernel.CloseHandle.argtypes = [w.HANDLE]
+    handle = kernel.GetStdHandle(number & 0xffffffff)
+    if not handle or kernel.GetFileType(handle) not in {1, 3}:
+        return None
+    process = kernel.GetCurrentProcess()
+    duplicate = w.HANDLE()
+    if not kernel.DuplicateHandle(process, handle, process, c.byref(duplicate), 0, False, 2):
+        return None
+    # The windowed bootloader leaves sys.stdout=None even when the parent
+    # supplies a valid pipe. Own a duplicate, never close the parent's handle.
+    try:
+        fd = msvcrt.open_osfhandle(duplicate.value, os.O_WRONLY | os.O_BINARY)
+    except OSError:
+        kernel.CloseHandle(duplicate)
+        raise
+    try:
+        return open(fd, "w", encoding="utf-8", errors="replace", buffering=1)
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+@contextlib.contextmanager
+def helper_stdio():
+    previous = {name: getattr(sys, name) for name in ("stdout", "stderr")}
+    owned = []
+    try:
+        for name, number in (("stdout", -11), ("stderr", -12)):
+            if previous[name] is None:
+                try:
+                    stream = _redirected_windows_output(number)
+                except (OSError, ValueError):
+                    stream = None
+                if stream is None:
+                    stream = open(os.devnull, "w", encoding="utf-8")
+                owned.append(stream)
+                setattr(sys, name, stream)
+        yield
+    finally:
+        for name, stream in previous.items():
+            setattr(sys, name, stream)
+        for stream in owned:
+            with contextlib.suppress(OSError):
+                stream.close()
 
 
 def looks_like_youtube_url(url: str) -> bool:

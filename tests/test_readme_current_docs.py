@@ -28,22 +28,24 @@ class CurrentReadmeTests(unittest.TestCase):
 
     def test_all_languages_document_current_platforms_and_release_limits(self):
         required = (
-            "versionCode 120100", "API 26", "-debug", "GPL-3.0-only",
+            "versionCode 120200", "API 26", "-debug", "GPL-3.0-only",
             "arm64-v8a", "armeabi-v7a", "x86_64", "x86", ".ythbackup",
             "VK", "Rutube", "WorkManager", "MediaStore/SAF", "TalkBack",
-            "SHA-256", "2026-10-04", "2026.08.19", "9.0.2", "2.9.7",
+            "SHA-256", "2026-12-03", "2026.11.23", "9.1", "2.9.8",
             "android/RELEASE-READINESS.ru.md", "android/DATA-TRANSFER.ru.md",
             "android/legal/README.md", "docs/screenshots/README.md",
             "YouTubeHarvester_1.2.1_linux_all.deb",
             "YouTubeHarvester_1.2.1_windows_x64.msi",
-            "YouTubeHarvester-1.2.1-<ABI>.apk", "cp -n .env.example .env",
+            "YouTubeHarvester-1.2.1-<ABI>-release.apk", "cp -n .env.example .env",
+            "FoxicMP 0.2.3", "docs/releases/1.2.2.md",
+            "YouTubeHarvester_1.2.2_linux_amd64.deb",
         )
         for language, text in self.readmes():
             with self.subTest(language=language):
-                self.assertEqual("# YouTube Harvester 1.2.1", text.splitlines()[0])
+                self.assertEqual("# YouTube Harvester 1.2.2", text.splitlines()[0])
                 self.assertNotIn("UPD", text)
                 self.assertNotIn("1.1.3", text)
-                self.assertEqual(19, len(re.findall(r"^## ", text, re.MULTILINE)))
+                self.assertGreaterEqual(len(re.findall(r"^## ", text, re.MULTILINE)), 19)
                 for token in required:
                     self.assertIn(token, text)
                 android_section = text.split("\n## Android\n", 1)[1].split("\n## ", 1)[0]

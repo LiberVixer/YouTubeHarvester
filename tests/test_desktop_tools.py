@@ -15,6 +15,20 @@ except ImportError:
 
 
 class DesktopToolsTest(unittest.TestCase):
+    def test_upstream_license_is_preserved_and_required_when_requested(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / 'ffmpeg.zip'
+            with zipfile.ZipFile(archive, 'w') as bundle:
+                bundle.writestr('build/bin/ffmpeg.exe', b'exe')
+                bundle.writestr('build/LICENSE', b'original license')
+                bundle.writestr('build/README.txt', b'original notice')
+            output = root / 'out'
+            output.mkdir()
+            unpack(archive, output, ('ffmpeg.exe',), notices=True)
+            self.assertEqual((output / 'LICENSE').read_bytes(), b'original license')
+            self.assertEqual((output / 'README.txt').read_bytes(), b'original notice')
+
     def test_sha256_empty_and_multiple_chunks(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'archive'

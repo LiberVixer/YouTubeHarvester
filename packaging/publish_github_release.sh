@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="${GITHUB_REPOSITORY:-LiberVixer/YouTubeHarvester}"
 TARGET_BRANCH="${YTH_RELEASE_TARGET:-main}"
-TAG="${YTH_RELEASE_TAG:-v1.2.1}"
+TAG="${YTH_RELEASE_TAG:-v1.2.2}"
 RELEASE_VERSION="${YTH_RELEASE_VERSION:-${TAG#v}}"
-TITLE="${YTH_RELEASE_TITLE:-YouTube Harvester 1.2.1}"
+TITLE="${YTH_RELEASE_TITLE:-YouTube Harvester 1.2.2}"
 if [ -z "${YTH_RELEASE_ROOT:-}" ]; then
     echo "YTH_RELEASE_ROOT is required." >&2
     echo "Set it to a release bundle that contains release-linux/ and release-windows/." >&2
@@ -25,6 +25,7 @@ ASSETS=(
     "$WINDOWS_DIR/YouTubeHarvester_${RELEASE_VERSION}_windows_x64.msi"
     "$WINDOWS_DIR/SHA256SUMS-windows.txt"
     "$LINUX_DIR/YouTubeHarvester_${RELEASE_VERSION}_linux_all.deb"
+    "$LINUX_DIR/YouTubeHarvester_${RELEASE_VERSION}_linux_amd64.deb"
     "$LINUX_DIR/YouTubeHarvester_${RELEASE_VERSION}_source.tar.gz"
     "$LINUX_DIR/SHA256SUMS-linux.txt"
 )

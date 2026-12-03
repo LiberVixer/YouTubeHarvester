@@ -297,4 +297,7 @@
     <string name="transfer_failed">فشل النقل: تحقق من كلمة المرور والملف والوصول إلى التخزين</string>
     <string name="transfer_archive_error">أعد الوصول إلى ملفات الأرشيف أو حدّث توفرها قبل التصدير</string>
     <string name="transfer_pending">تم استيراد السجلات؛ أعد تشغيل التطبيق لإكمال استعادة الإعدادات. لا تكرر الاستيراد.</string>
+    <string name="skip_title">تخطي هذا التنزيل؟</string>
+    <string name="skip_later">تخطي والتنزيل لاحقًا</string>
+    <string name="skip_archive">تخطي ووضع علامة تم التنزيل</string>
 </resources>

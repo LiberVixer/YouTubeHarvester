@@ -1,4 +1,4 @@
-# YouTube Harvester 1.2.1
+# YouTube Harvester 1.2.2
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="YouTube Harvester logo" width="128">
@@ -19,17 +19,17 @@
 
 A multilingual downloader for **Linux, Windows, and Android**. Monitor YouTube and Rutube channels, download individual YouTube/Rutube/VK videos, manage a queue and archive, schedule checks, and optionally deliver files or notifications to Telegram.
 
-## Version 1.2.1
+## Version 1.2.2
 
-Documentation updated: **2026-10-05**.
+2026-12-03. Preparation of **1.2.2** is in progress; the published stable release remains **1.2.1** until the new artifacts are verified. Desktop preview uses **FoxicMP 0.2.3**: Qt on Linux, Classic on Windows. The source now includes playback during downloads, metadata-first preparation, reopening the player, batch queue entry, live statistics and network-recovery handling. Personal settings and existing screenshots are preserved.
 
-Current source and local packages use **1.2.1** without beta/prerelease labels. Android uses `versionCode 120100`; internal debug builds retain `-debug`. Windows was rebuilt from the same current desktop sources as Linux, including Rutube support and recovery after interrupted downloads.
+Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
+TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
+Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.04 x64).
+Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
+Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-**Stable release 1.2.1 for Linux, Windows and Android.** Desktop packages and four Android APKs are available without beta/prerelease labels. Public APKs use the permanent release certificate.
-
-Linux and Windows share the Python/yt-dlp downloader; the old Bash engine is disabled legacy source only.
-
-[Version verification](docs/version-1.2.1-20261003.md) · [1.2.1 preparation notes](docs/releases/1.2.1.md).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 ## Desktop Features
 
@@ -77,6 +77,16 @@ Rutube stream scanning and paid-content probing are disabled. Paid-content detec
 A harvest processes the manual queue, then enabled channel sections with sequential downloads, then checks the queue again. Archived/duplicate discoveries are skipped. The Channels check validates sections; a harvest starts from Overview or the scheduler. Archive variants retain quality and track choices.
 
 Stopping a desktop download no longer blocks the next run. Protected temporary-file cleanup and retry handling remain enabled; do not manually delete temporary files while a download is active. If a provider, VPN, or proxy fails, check the connection and logs before treating it as an application failure. Region/account restrictions and source-protocol limits still apply.
+
+Desktop downloads pause on DNS failures, unreachable networks, connection resets
+and timeouts. Harvester retries the same channel section or queued video after
+5, 10, 20, then 30 seconds (continuing every 30 seconds until it succeeds or you
+stop). Retries use the original download command, including its proxy/cookies,
+not an unrelated ping check. The overview displays "Waiting for network";
+outages do not increment the media-error count or advance the channel counter.
+Queue links and partial files are retained. HTTP access errors (403/404/429),
+private/deleted videos and postprocessing failures keep their normal handling.
+An interrupted or failed check never claims that no new videos were found.
 
 ## Android
 
@@ -266,9 +276,9 @@ These are the project's reviewed pins, not a claim that every installed copy use
 
 | Component | Desktop development / Windows | Android |
 | --- | --- | --- |
-| yt-dlp | 2026.08.19 | 2026.08.19 |
-| FFmpeg / FFprobe | 9.0.2 | 7.1.1 |
-| Deno / QuickJS | Deno 2.9.7 | QuickJS 2026-06-04 |
+| yt-dlp | 2026.11.23 | 2026.11.23 |
+| FFmpeg / FFprobe | 9.1 | 7.1.1 |
+| Deno / QuickJS | Deno 2.9.8 | QuickJS 2026-06-04 |
 | PyQt5 / Compose BOM | PyQt5 5.15.11 | Compose 2026.09.00 |
 | Qt runtime | Linux 5.15.19 / Windows 5.15.2 | - |
 | Room / WorkManager | - | 2.8.5 / 2.12.0 |
@@ -287,14 +297,14 @@ Desktop tags use `v*`; Android release tags use `android-v<versionName>` and a s
 Linux:
 
 ```bash
-packaging/build_release.sh 1.2.1 1.2.1
+packaging/build_release.sh 1.2.2 1.2.2
 ```
 
 Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 `
-  -Version 1.2.1 -MsiVersion 1.2.1
+  -Version 1.2.2 -MsiVersion 1.2.2
 ```
 
 Android (JDK 17, Android SDK, Gradle Wrapper):

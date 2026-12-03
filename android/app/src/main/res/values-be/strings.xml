@@ -293,4 +293,7 @@
     <string name="transfer_failed">Перанос не атрымаўся: праверце пароль, файл і доступ да сховішча</string>
     <string name="transfer_archive_error">Аднавіце доступ да файлаў архіва або абнавіце іх даступнасць перад экспартам</string>
     <string name="transfer_pending">Запісы перанесены; перазапусціце праграму, каб завяршыць аднаўленне налад. Не паўтарайце імпарт.</string>
+    <string name="skip_title">Не спампоўваць?</string>
+    <string name="skip_later">Прапусціць, але спампаваць пазней</string>
+    <string name="skip_archive">Прапусціць і пазначыць як спампаванае</string>
 </resources>

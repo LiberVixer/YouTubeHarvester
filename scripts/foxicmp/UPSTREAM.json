@@ -1,0 +1,47 @@
+{
+  "compatibilityTarget": {
+    "version": "0.2.3",
+    "sdkVersion": "1.115",
+    "sourceCommit": "267f7ac911d3722b07bfeaaa66f21317d68f7b35",
+    "linuxHandoffSha256": "1148eb7a1f6944b1e67ea0d4bffd7ce7d498c1e396c634f37d4153fd2b71d4a6",
+    "windowsHandoffSha256": "0c005837d35c732356eaf40da46d209d2ddeb9f904cef694ae1787da91c66ad9",
+    "schema": 2,
+    "readerLeaseProtocol": 1,
+    "localAdaptationsRetained": true
+  },
+  "package": "foxicmp-harvester-linux",
+  "packageVersion": 1,
+  "sourceCommit": "6a6478b661bbcb14265288130ec53212efbd1012",
+  "sourceDirty": true,
+  "windowsTransportImport": {
+    "source": "qt/tools/progressive_windows.py",
+    "sha256": "fa48010d85e771dd40d05d58df6858def65bef72ead8027ef30f7033e768cde2",
+    "byteIdentical": true,
+    "clientAdaptations": [
+      "package-relative import",
+      "no-console Windows discovery",
+      "isolate inherited Qt plugin environment",
+      "bounded reconnect for read-only pipe queries only",
+      "Classic /new prevents forwarding into an unrelated installation",
+      "read-only player_closing retries and bounded endpoint retirement wait"
+    ]
+  },
+  "platform": "linux",
+  "sessionSchema": 2,
+  "transport": "unix-json-lines",
+  "testFormatIds": [
+    "134",
+    "140"
+  ],
+  "files": {
+    "HANDOFF.ru.md": "45de7e87880adfd3177e040bdd7fd56f001b67b8fb43d49bed864b37eb71c7d1",
+    "LICENSE.txt": "6b2a3cc4ed19d5df0504750ece5b49647554e61261397a5f274836e6cfef875c",
+    "README.ru.md": "af9a759c6201782ecad2ba792bf86a4b065d14f1a75fef655181f26ced3e44eb",
+    "client/progressive_client.py": "8fa1093f289bd455b959d3f8bb9154eaa1d8c06df1a3224a4e86302d63bfe662",
+    "client/progressive_integrity.py": "3602dd358859b979fc40d34382f767c82bdb59cfeb5e34a66a4e6dfa699a9830",
+    "client/progressive_schema.py": "320d78b1bbe5fc1980709e03a49be6f5601d6fb9dd1cb81457ea3befc8213778",
+    "client/progressive_v2.py": "559a38baa1257334c55e58bfd7dac914fea59d4d49373dfd97eb488565ea2ed8",
+    "session-example.json": "29bfe5c03a6d05c79d2ddbdecf4298552d04b4e5e238ea8fcccc63a5dff013d6",
+    "test_youtube_134_140.py": "32f2f399cfac558006dc4fb475bfcac8110916ea754f7761f92956c3ed3bb215"
+  }
+}

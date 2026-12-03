@@ -4,6 +4,7 @@ import hashlib
 import io
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,6 +31,22 @@ class FakeResponse(io.BytesIO):
 
 
 class YtDlpUpdaterTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "Linux bundled zipapp")
+    def test_bundled_zipapp_is_preferred_over_system_but_not_managed_update(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            bundled = root / "tools/linux/yt-dlp"
+            bundled.parent.mkdir(parents=True)
+            bundled.write_bytes(b"zipapp")
+            managed = root / "managed"
+            with mock.patch.dict(os.environ, {
+                "YTD_APP_DIR": str(root), "YTD_MANAGED_YT_DLP_PATH": str(managed),
+                "YTD_YT_DLP_COMMAND": "", "YTD_YT_DLP_COMMAND_JSON": "",
+            }), mock.patch("yth_common.shutil.which", return_value="/system/yt-dlp"):
+                self.assertEqual(yt_dlp_command(), [sys.executable, str(bundled)])
+                managed.write_bytes(b"updated")
+                self.assertEqual(yt_dlp_command(), [str(managed)])
+
     def test_platform_asset_names(self):
         self.assertEqual(release_asset_name("Windows"), "yt-dlp.exe")
         self.assertEqual(release_asset_name("Linux"), "yt-dlp")

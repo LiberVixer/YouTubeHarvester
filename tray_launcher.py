@@ -41,10 +41,13 @@ from PyQt5.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QToolButton,
     QLabel,
     QCheckBox,
     QMessageBox,
+    QDialogButtonBox,
     QTextEdit,
+    QPlainTextEdit,
     QLineEdit,
     QComboBox,
     QScrollArea,
@@ -64,7 +67,7 @@ from PyQt5.QtWidgets import (
     QStyle,
 )
 from PyQt5.QtGui import QIcon, QPixmap, QPainter, QColor, QBrush, QFont, QPen, QDesktopServices, QTextCursor, QPalette, QKeySequence, QPainterPath, QStandardItem, QStandardItemModel
-from PyQt5.QtCore import Qt, QTimer, QTime, QDate, QUrl, QPoint, QSize, QLocale, pyqtSignal, QObject, QEvent, QAbstractNativeEventFilter
+from PyQt5.QtCore import Qt, QTimer, QTime, QDate, QUrl, QPoint, QSize, QRectF, QLocale, pyqtSignal, QObject, QEvent, QAbstractNativeEventFilter
 try:
     from PyQt5.QtMultimedia import QSoundEffect
 except Exception:
@@ -86,6 +89,7 @@ from yth_common import (
     extract_media_id,
     extract_video_id,
     fix_mojibake,
+    helper_stdio,
     is_rutube_collection,
     looks_like_supported_media_url,
     looks_like_youtube_url,
@@ -99,7 +103,8 @@ from yth_common import (
     rutube_channel_metadata,
     yt_dlp_command as common_yt_dlp_command,
 )
-from i18n_locales import LOCALE_TRANSLATIONS
+from i18n_locales import LOCALE_TRANSLATIONS, TIME_AGO_UNITS, SKIP_TRANSLATIONS, FOXICMP_TRANSLATIONS, NETWORK_TRANSLATIONS
+from yth_queue import add_queue_batch
 from yth_app_updater import download_app_release, latest_app_release
 from yth_updater import latest_yt_dlp_release, managed_yt_dlp_path, update_yt_dlp
 
@@ -111,6 +116,70 @@ class ClickableLabel(QLabel):
         if event.button() == Qt.LeftButton:
             self.clicked.emit()
         super().mousePressEvent(event)
+
+
+class PreviewOverlayButton(QToolButton):
+    """Fixed-size translucent spinner/play control, independent of the thumbnail pixmap."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.mode = "hidden"
+        self.phase = 0
+        self.reveal = 1.0
+        self.setFixedSize(58, 58)
+        self.setAutoRaise(True)
+        play = self.style().standardIcon(QStyle.SP_MediaPlay).pixmap(28, 28)
+        painter = QPainter(play)
+        painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
+        painter.fillRect(play.rect(), QColor(255, 255, 255, 230))
+        painter.end()
+        self.setIcon(QIcon(play))
+        self.setStyleSheet("QToolButton { background: transparent; border: none; }")
+        self.animation = QTimer(self)
+        self.animation.setInterval(40)
+        self.animation.timeout.connect(self.animate)
+        self.hide()
+
+    def set_mode(self, mode, tooltip=""):
+        if mode != self.mode:
+            self.reveal = 0.0 if mode == "ready" and self.mode in {"loading", "opening"} else 1.0
+        self.mode = mode
+        self.setToolTip(tooltip)
+        self.setAccessibleName(tooltip)
+        self.setEnabled(mode == "ready")
+        self.setCursor(Qt.PointingHandCursor if mode == "ready" else Qt.ArrowCursor)
+        self.move((self.parentWidget().width() - self.width()) // 2,
+                  (self.parentWidget().height() - self.height()) // 2)
+        self.setVisible(mode != "hidden")
+        if mode in {"hidden", "unavailable", "playing"}:
+            self.animation.stop()
+        elif not self.animation.isActive():
+            self.animation.start()
+        self.raise_()
+        self.update()
+
+    def animate(self):
+        self.phase = (self.phase + 1) % 360
+        self.reveal = min(1.0, self.reveal + .12)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        pulse = math.sin(self.phase * .08) if self.mode == "ready" else 0
+        radius = 23 + pulse
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor(10, 15, 20, 125 + int(pulse * 12)))
+        painter.drawEllipse(QRectF(29 - radius, 29 - radius, radius * 2, radius * 2))
+        if self.mode in {"loading", "opening"} or self.reveal < 1:
+            painter.setOpacity(1 - self.reveal if self.mode == "ready" else 1)
+            painter.setPen(QPen(QColor(255, 255, 255, 65), 3, Qt.SolidLine, Qt.RoundCap))
+            painter.drawEllipse(QRectF(13, 13, 32, 32))
+            painter.setPen(QPen(QColor(255, 255, 255, 220), 3, Qt.SolidLine, Qt.RoundCap))
+            painter.drawArc(QRectF(13, 13, 32, 32), -self.phase * 12 * 16, 100 * 16)
+        if self.mode in {"ready", "unavailable", "playing"}:
+            painter.setOpacity((.85 + .1 * pulse) * self.reveal if self.mode == "ready" else .4)
+            self.icon().paint(painter, 16, 14, 28, 30)
 
 
 class EasterAssetBundle:
@@ -724,7 +793,7 @@ PAID_CONTENT_EMOJIS = {
 }
 
 APP_NAME = "YouTube Harvester"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 APP_TITLE = f"{APP_NAME} {APP_VERSION}"
 APP_DESKTOP_FILE_NAME = "yt-harvester"
 APP_X11_CLASS = "YouTubeHarvester"
@@ -1274,6 +1343,16 @@ for _language_code, _translations in LOCALE_TRANSLATIONS.items():
     I18N.setdefault(_language_code, {**I18N_EN}).update(_translations)
 
 
+for _language_code, _skip_text in SKIP_TRANSLATIONS.items():
+    I18N.setdefault(_language_code, {}).update(dict(zip(("skip.title", "skip.later", "skip.archive"), _skip_text)))
+
+for _language_code, _preview_text in FOXICMP_TRANSLATIONS.items():
+    I18N.setdefault(_language_code, {}).update(dict(zip(("foxicmp.play", "foxicmp.loading", "foxicmp.unavailable"), _preview_text)))
+
+for _language_code, _network_text in NETWORK_TRANSLATIONS.items():
+    I18N.setdefault(_language_code, {}).update(dict(zip(("state.waiting_network", "report.incomplete", "report.unverified"), _network_text)))
+
+
 def normalize_language(value) -> str:
     text = str(value or "").strip().lower().replace("_", "-")
     if text.startswith("zh"):
@@ -1303,6 +1382,34 @@ def ui_text(language: str, key: str, **values) -> str:
         return text.format(**values)
     except Exception:
         return text
+
+
+def format_elapsed_time(language: str, elapsed_seconds: float, *, ago: bool = True) -> str:
+    language = normalize_language(language)
+    elapsed = max(0, int(elapsed_seconds))
+    if elapsed < 60:
+        return ui_text(language, "time.just_now" if ago else "report.less_minute")
+    days, remainder = divmod(elapsed, 86400)
+    hours, remainder = divmod(remainder, 3600)
+    minutes = remainder // 60
+    parts = []
+    for count, forms in zip((days, hours, minutes), TIME_AGO_UNITS[language]):
+        if not count:
+            continue
+        if language in {"ru", "uk", "be"}:
+            # Slavic plurals depend on the last digit, except for 11-14.
+            form = 2 if 11 <= count % 100 <= 14 else (0 if count % 10 == 1 else 1 if 2 <= count % 10 <= 4 else 2)
+        elif language == "ar":
+            form = 0 if count == 1 else 1 if count == 2 else 2 if 3 <= count % 100 <= 10 else 3
+        else:
+            form = 0 if count == 1 else 1
+        if language == "ar" and count <= 2:
+            parts.append(forms[form])
+        else:
+            separator = "" if language in {"zh", "ja"} else " "
+            parts.append(f"{count}{separator}{forms[form]}")
+    duration = " ".join(parts)
+    return ui_text(language, "time.ago", value=duration) if ago else duration
 
 
 def localized_resolution_options(language: str):
@@ -3170,6 +3277,8 @@ class TrayLauncher:
             "YTD_MAX_RESOLUTION": str(self.quick_resolution_override or self.max_resolution),
             "YTD_LOG_KEEP_COUNT": str(self.log_keep_count),
             "YTD_CLEANUP_TEMP": "1" if self.cleanup_temp else "0",
+            "YTD_PROGRESSIVE_PLAYBACK": "1" if sys.platform.startswith("linux") or os.name == "nt" else "0",
+            "YTD_FOXICMP_EDITION": str(self.app_settings.get("foxicmp_edition", "auto")),
             "YTD_RETRY_FAILED_QUEUE": "1" if self.retry_failed_queue else "0",
             "YTD_TELEGRAM_ENABLED": "1" if telegram_enabled else "0",
             "YTD_DOWNLOAD_ENGINE": self.download_engine,
@@ -3264,6 +3373,8 @@ class TrayLauncher:
 
         status = {
             "state": "searching",
+            "network_waiting": False,
+            "network_retry_at": 0,
             "channel_url": "",
             "channel_name": "",
             "current_type": "",
@@ -3272,6 +3383,7 @@ class TrayLauncher:
             "streams_status": "idle",
             "channels_total": channels_total,
             "channels_checked": 0,
+            "run_started_at": int(time.time()),
             "video_title": "",
             "video_thumbnail": "",
             "download_percent": "",
@@ -3281,15 +3393,15 @@ class TrayLauncher:
             "download_stage": "",
             "progress_bucket": "",
             "last_run_completed_at": previous.get("last_run_completed_at", 0),
-            "last_run_stopped": previous.get("last_run_stopped", False),
-            "last_run_new_count": previous.get("last_run_new_count", 0),
-            "last_run_failed_count": previous.get("last_run_failed_count", 0),
-            "last_run_videos": previous.get("last_run_videos", 0),
-            "last_run_shorts": previous.get("last_run_shorts", 0),
-            "last_run_streams": previous.get("last_run_streams", 0),
-            "last_run_queue": previous.get("last_run_queue", 0),
-            "last_run_channels_total": previous.get("last_run_channels_total", 0),
-            "last_run_channels_checked": previous.get("last_run_channels_checked", 0),
+            "last_run_stopped": False,
+            "last_run_new_count": 0,
+            "last_run_failed_count": 0,
+            "last_run_videos": 0,
+            "last_run_shorts": 0,
+            "last_run_streams": 0,
+            "last_run_queue": 0,
+            "last_run_channels_total": channels_total,
+            "last_run_channels_checked": 0,
             "last_download_at": previous.get("last_download_at", ""),
         }
         try:
@@ -4199,6 +4311,52 @@ class CheckableComboBox(QComboBox):
         self.lineEdit().setToolTip("\n".join(labels) if labels else self.toolTip())
 
 
+class AddQueueListDialog(QDialog):
+    def __init__(self, owner):
+        super().__init__(owner)
+        self.owner = owner
+        self.setWindowTitle(owner.tr("queue.batch_title"))
+        self.resize(660, 480)
+        self.setMinimumSize(460, 360)
+        layout = QVBoxLayout(self)
+        self.input = QPlainTextEdit(self)
+        self.input.setPlaceholderText("YouTube / Rutube / VK")
+        self.input.setAccessibleName(owner.tr("queue.batch_title"))
+        layout.addWidget(self.input, 1)
+        self.redownload = QCheckBox(owner.tr("queue.batch_redownload"), self)
+        self.redownload.setToolTip(owner.tr("queue.batch_redownload_tip"))
+        layout.addWidget(self.redownload)
+        self.report = QPlainTextEdit(self)
+        self.report.setReadOnly(True)
+        self.report.setMaximumHeight(155)
+        self.report.hide()
+        layout.addWidget(self.report)
+        self.submit_button = QPushButton(owner.tr("queue.batch_submit"), self)
+        self.submit_button.setEnabled(False)
+        self.submit_button.clicked.connect(self.submit)
+        self.input.textChanged.connect(lambda: self.submit_button.setEnabled(bool(self.input.toPlainText().strip())))
+        layout.addWidget(self.submit_button)
+
+    def submit(self):
+        self.submit_button.setEnabled(False)
+        try:
+            result = self.owner.add_queue_list(self.input.toPlainText(), redownload=self.redownload.isChecked())
+        except Exception as error:
+            QMessageBox.warning(self, self.windowTitle(), self.owner.tr("queue.batch_failed", error=str(error)))
+        else:
+            lines = [self.owner.tr(f"queue.batch_{key}", count=result[key])
+                     for key in ("added", "duplicates", "archived", "reset")]
+            if result["errors"]:
+                lines.append("")
+                lines.extend(self.owner.tr("queue.batch_line_error", number=number)
+                             for number, _raw in result["errors"])
+            self.report.setPlainText("\n".join(lines))
+            self.report.show()
+            self.input.setPlainText(result["remaining"])
+        finally:
+            self.submit_button.setEnabled(bool(self.input.toPlainText().strip()))
+
+
 class QuickDownloadDialog(QDialog):
     def __init__(self, main_window):
         super().__init__(main_window)
@@ -4888,6 +5046,7 @@ class MainWindow(QMainWindow):
             self.queue_remove_button.setToolTip(self.tr("queue.remove_selected_tip"))
             self.queue_reload_button.setText(self.tr("queue.reload"))
             self.queue_reload_button.setToolTip(self.tr("queue.reload_tip"))
+            self.queue_add_list_button.setText(self.tr("queue.batch_title"))
             if not self.video_url_input.text().strip() and not self.current_previews.get("queue"):
                 self.video_title_label.setText(self.tr("preview.queue_wait"))
             if self.thumbnail_label.text():
@@ -5139,6 +5298,9 @@ class MainWindow(QMainWindow):
         self.overview_video_image.setAlignment(Qt.AlignCenter)
         self.overview_video_image.setFixedSize(270, 152)
         self.overview_video_image.setToolTip(self.tr("overview.video_placeholder_tip"))
+        self.preview_overlay = PreviewOverlayButton(self.overview_video_image)
+        self.preview_overlay.clicked.connect(self.open_progressive_playback)
+        self._foxicmp_manifest = ""
         download_layout.addWidget(self.overview_video_image, 0, Qt.AlignLeft | Qt.AlignVCenter)
 
         download_details = QVBoxLayout()
@@ -5175,7 +5337,31 @@ class MainWindow(QMainWindow):
         self.overview_progress_detail_label = QLabel()
         self.overview_progress_detail_label.setObjectName("overviewProgressDetail")
         self.overview_progress_detail_label.setTextFormat(Qt.RichText)
-        progress_layout.addWidget(self.overview_progress_header_label)
+        self.skip_video_button = QToolButton()
+        self.skip_video_button.setObjectName("skipVideoButton")
+        self.skip_video_button.setFixedSize(20, 20)
+        self.skip_video_button.setAutoRaise(True)
+        self.skip_video_button.setCursor(Qt.PointingHandCursor)
+        self.skip_video_button.setStyleSheet(
+            "QToolButton { background: transparent; border: none; padding: 0; margin: 0; }"
+        )
+        cross = QPixmap(32, 32)
+        cross.setDevicePixelRatio(2)
+        cross.fill(Qt.transparent)
+        painter = QPainter(cross)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(QPen(QColor("#ff4545"), 2.2, Qt.SolidLine, Qt.RoundCap))
+        painter.drawLine(4, 4, 12, 12)
+        painter.drawLine(12, 4, 4, 12)
+        painter.end()
+        self.skip_video_button.setIcon(QIcon(cross))
+        self.skip_video_button.clicked.connect(self.skip_current_video)
+        progress_header = QHBoxLayout()
+        progress_header.setContentsMargins(0, 0, 0, 0)
+        progress_header.setSpacing(3)
+        progress_header.addWidget(self.skip_video_button)
+        progress_header.addWidget(self.overview_progress_header_label, 1)
+        progress_layout.addLayout(progress_header)
         progress_layout.addWidget(self.overview_progress_bar)
         progress_layout.addWidget(self.overview_progress_detail_label)
         download_details.addWidget(self.overview_progress_panel)
@@ -5190,6 +5376,32 @@ class MainWindow(QMainWindow):
         layout.addWidget(download_panel, 0)
 
         self.tabs.addTab(tab, self.tr("tab.overview"))
+
+    def skip_current_video(self):
+        status = self.read_status()
+        media = status.get("active_media")
+        if not media or not self.launcher.is_running or status.get("download_stage") not in ("video", "audio", "download"):
+            return
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle(self.tr("skip.title"))
+        dialog.setText(self.tr("skip.title"))
+        later = dialog.addButton(self.tr("skip.later"), QMessageBox.ActionRole)
+        archive = dialog.addButton(self.tr("skip.archive"), QMessageBox.DestructiveRole)
+        cancel = dialog.addButton(self.tr("button.cancel"), QMessageBox.RejectRole)
+        dialog.setDefaultButton(cancel)
+        dialog.findChild(QDialogButtonBox).setOrientation(Qt.Vertical)
+        dialog.exec()
+        chosen = dialog.clickedButton()
+        if chosen not in (later, archive):
+            return
+        current = self.read_status()
+        if current.get("active_media") != media or current.get("download_stage") not in ("video", "audio", "download"):
+            return
+        request = self.launcher.data_dir / "skip-request.json"
+        request.parent.mkdir(parents=True, exist_ok=True)
+        temporary = request.with_suffix(".tmp")
+        temporary.write_text(json.dumps({"media": media, "mode": "later" if chosen == later else "archive"}), encoding="utf-8")
+        os.replace(temporary, request)
 
     def _overview_type_status_row(self, grid: QGridLayout, row: int, emoji: str, title_key: str):
         name = QLabel(f"{emoji} {self.tr(title_key)}")
@@ -5398,8 +5610,15 @@ class MainWindow(QMainWindow):
         reload_btn.clicked.connect(self.refresh_queue)
         self.queue_remove_button = remove_btn
         self.queue_reload_button = reload_btn
+        self.queue_add_list_button = QPushButton(self.tr("queue.batch_title"))
+        self.queue_add_list_button.setFixedHeight(30)
+        self.queue_add_list_button.setIcon(self.style().standardIcon(QStyle.SP_FileDialogDetailedView))
+        self.queue_add_list_button.clicked.connect(self.open_add_queue_list)
+        for button in (remove_btn, reload_btn, self.queue_add_list_button):
+            button.setStyleSheet("QPushButton { font-size: 13px; padding: 4px 6px; }")
         queue_buttons.addWidget(remove_btn)
         queue_buttons.addWidget(reload_btn)
+        queue_buttons.addWidget(self.queue_add_list_button)
         queue_buttons.addStretch()
         queue_layout.addLayout(queue_buttons)
 
@@ -5536,6 +5755,18 @@ class MainWindow(QMainWindow):
         language_row.addWidget(self.language_combo, 1)
         behavior_layout.addLayout(language_row)
         self.language_combo.currentIndexChanged.connect(self.on_language_changed)
+
+        if os.name == "nt":
+            player_row = QHBoxLayout()
+            player_label = QLabel("FoxicMP")
+            player_label.setFixedWidth(210)
+            self.foxicmp_edition_combo = QComboBox()
+            for label, value in (("Qt / Windows Classic", "auto"), ("Qt", "qt"), ("Windows Classic", "classic")):
+                self.foxicmp_edition_combo.addItem(label, value)
+            player_row.addWidget(player_label)
+            player_row.addWidget(self.foxicmp_edition_combo, 1)
+            behavior_layout.addLayout(player_row)
+            self.foxicmp_edition_combo.currentIndexChanged.connect(lambda: self.save_settings_from_ui(show_message=False))
 
         clipboard_row = QHBoxLayout()
         clipboard_row.setSpacing(8)
@@ -6401,6 +6632,11 @@ class MainWindow(QMainWindow):
 
     def refresh_settings_controls(self):
         env_values = self.read_env_values()
+        if hasattr(self, "foxicmp_edition_combo"):
+            index = self.foxicmp_edition_combo.findData(self.launcher.app_settings.get("foxicmp_edition", "auto"))
+            self.foxicmp_edition_combo.blockSignals(True)
+            self.foxicmp_edition_combo.setCurrentIndex(max(0, index))
+            self.foxicmp_edition_combo.blockSignals(False)
         self.download_dir_input.setText(str(self.launcher.final_dir))
         self.temp_dir_input.setText(str(self.launcher.temp_dir))
         self.download_dir_input.setCursorPosition(0)
@@ -6437,6 +6673,8 @@ class MainWindow(QMainWindow):
         self.proxy_url_input.setText(env_values.get("PROXY_URL", ""))
 
     def save_settings_from_ui(self, show_message: bool = True):
+        if hasattr(self, "foxicmp_edition_combo"):
+            self.ui_settings["foxicmp_edition"] = self.foxicmp_edition_combo.currentData() or "auto"
         self.language = normalize_language(self.language_combo.currentData()) if hasattr(self, "language_combo") else self.language
         self.ui_settings.update({
             "download_dir": self.download_dir_input.text().strip() or str(self.launcher.default_download_dir()),
@@ -7865,6 +8103,7 @@ class MainWindow(QMainWindow):
         else:
             self.overview_video_image.hide()
 
+        self._refresh_foxicmp_preview(status_info, state)
         self._refresh_overview_activity(status_info, state, channels_count)
         if channel_name and self.launcher.is_running:
             self.overview_channel_label.setText(self._html_text(channel_name))
@@ -7916,7 +8155,48 @@ class MainWindow(QMainWindow):
                 self.overview_idle_status_label.clear()
 
         self._refresh_overview_progress(status_info, state)
-        self.overview_events_label.setText(self._recent_events_html(status_info, state))
+        self.overview_events_label.setText(self._overview_statistics_html(status_info, state))
+        self.overview_events_label.setMinimumHeight(max(85, self.overview_events_label.heightForWidth(self.overview_events_label.width())))
+
+    def _refresh_foxicmp_preview(self, status_info, state):
+        self._foxicmp_manifest = ""
+        mode = "hidden"
+        reason = status_info.get("foxicmp_reason") or ""
+        if (sys.platform.startswith("linux") or os.name == "nt") and state == "downloading" and not self.launcher.stop_file.exists():
+            manifest = status_info.get("foxicmp_manifest") or ""
+            if manifest:
+                from scripts.foxicmp_preview import preview_status
+                try:
+                    current = preview_status(manifest, self.launcher.temp_dir)
+                    if current.get("ready") is True:
+                        self._foxicmp_manifest = manifest
+                        mode = "ready"
+                    elif current.get("state") in {"loading", "opening"}:
+                        mode = current["state"]
+                    elif current.get("state") == "playing":
+                        mode = "playing"
+                    else:
+                        mode = "unavailable"
+                        reason = current.get("error") or reason
+                except (OSError, ValueError, TypeError):
+                    mode = "loading"
+            else:
+                mode = "unavailable" if reason else "loading"
+        tooltip = self.tr("foxicmp.unavailable") if mode == "unavailable" else self.tr("foxicmp.play" if mode == "ready" else "foxicmp.loading")
+        if mode == "unavailable" and reason:
+            tooltip += "\n" + str(reason)
+        self.preview_overlay.set_mode(mode, tooltip)
+
+    def open_progressive_playback(self):
+        if not self._foxicmp_manifest:
+            return
+        from scripts.foxicmp_preview import request_playback
+        try:
+            request_playback(self._foxicmp_manifest, self.launcher.temp_dir)
+            self.preview_overlay.set_mode("opening", self.tr("foxicmp.loading"))
+        except (OSError, ValueError, TypeError):
+            self.preview_overlay.set_mode("hidden")
+            QMessageBox.warning(self, "FoxicMP", self.tr("foxicmp.unavailable"))
 
     def _overview_state_text(self, state: str):
         return {
@@ -7928,6 +8208,10 @@ class MainWindow(QMainWindow):
         }.get(state, f"{self._emoji_html('😴')} {self.tr('state.sleep')}")
 
     def _refresh_overview_activity(self, status_info: dict, state: str, channels_count: int):
+        if state in {"searching", "downloading"} and status_info.get("network_waiting"):
+            self.overview_activity_bar.setRange(0, 0)
+            self.overview_activity_bar.setFormat(self.tr("state.waiting_network"))
+            return
         if state in {"searching", "downloading"}:
             try:
                 total = max(0, int(status_info.get("channels_total") or channels_count))
@@ -7981,6 +8265,11 @@ class MainWindow(QMainWindow):
         return f"{self._emoji_html(emoji)} {self._html_text(text)}"
 
     def _refresh_overview_progress(self, status_info: dict, state: str):
+        if hasattr(self, "skip_video_button"):
+            self.skip_video_button.setToolTip(self.tr("skip.title"))
+            self.skip_video_button.setAccessibleName(self.tr("skip.title"))
+            self.skip_video_button.setVisible(state == "downloading" and bool(status_info.get("active_media")))
+            self.skip_video_button.setEnabled(status_info.get("download_stage") in ("video", "audio", "download"))
         self.overview_progress_panel.setVisible(state == "downloading")
         if state != "downloading":
             self.overview_progress_bar.setValue(0)
@@ -8022,33 +8311,9 @@ class MainWindow(QMainWindow):
             self.overview_progress_bar.setValue(0)
             self.overview_progress_detail_label.setText(self.tr("progress.waiting_data"))
 
-    def _recent_events_html(self, status_info: dict, state: str, limit: int = 6):
-        if not self.launcher.is_running and state in {"sleep", "stopped"}:
-            report = self._last_run_report_html(status_info)
-            if report:
-                return report
-
-        try:
-            lines = read_text_for_display(self.launcher.log_file).splitlines()
-        except Exception:
-            lines = []
-
-        events = []
-        for line in reversed(lines):
-            text = fix_mojibake(line).strip()
-            if not text or text.startswith("[download]"):
-                continue
-            events.append(text)
-            if len(events) >= limit:
-                break
-        if not events:
-            return self._html_text(self.tr("events.empty"))
-        return "<br>".join(self._html_text(line) for line in reversed(events))
-
-    def _last_run_report_html(self, status_info: dict):
+    def _overview_statistics_html(self, status_info: dict, state: str = "sleep"):
         completed_at = self._valid_timestamp(status_info.get("last_run_completed_at"))
-        if not completed_at:
-            return ""
+        active = state in {"searching", "downloading", "stopping"}
 
         def count(key: str) -> int:
             try:
@@ -8056,28 +8321,46 @@ class MainWindow(QMainWindow):
             except (TypeError, ValueError):
                 return 0
 
-        stopped = bool(status_info.get("last_run_stopped"))
-        title_emoji = "⏹" if stopped else "✅"
-        title = self.tr("report.stopped") if stopped else self.tr("report.finished")
-        finished = time.strftime("%Y-%m-%d %H:%M", time.localtime(completed_at))
-        lines = [
-            (
+        if active:
+            waiting = bool(status_info.get("network_waiting")) and state != "stopping"
+            title = self.tr("state.stopping" if state == "stopping" else "state.waiting_network" if waiting else "report.running")
+            title_emoji = "⏹" if state == "stopping" else "🌐" if waiting else "🔎"
+            header = f"{self._emoji_html(title_emoji)} <b>{self._html_text(title)}</b>"
+            started_at = self._valid_timestamp(status_info.get("run_started_at"))
+            if started_at:
+                duration = format_elapsed_time(self.language, time.time() - started_at, ago=False)
+                header += f" &nbsp; {self._emoji_html('🕒')} {self._html_text(duration)}"
+        elif completed_at:
+            stopped = bool(status_info.get("last_run_stopped"))
+            incomplete = bool(count("last_run_failed_count")) or count("last_run_channels_checked") < count("last_run_channels_total")
+            title_emoji = "⏹" if stopped else "⚠️" if incomplete else "✅"
+            title = self.tr("report.stopped" if stopped else "report.incomplete" if incomplete else "report.finished")
+            finished = time.strftime("%Y-%m-%d %H:%M", time.localtime(completed_at))
+            elapsed = format_elapsed_time(self.language, time.time() - completed_at)
+            header = (
                 f"{self._emoji_html(title_emoji)} <b>{self._html_text(title)}</b>"
                 f" &nbsp; {self._emoji_html('🕒')} {self._html_text(finished)}"
-            ),
-        ]
+                f" &nbsp; ({self._html_text(elapsed)})"
+            )
+        else:
+            header = self._html_text(self.tr("report.not_run"))
+        lines = [header]
 
         total = count("last_run_new_count")
-        if total:
+        if active or total or not completed_at:
             media_counts = (
                 f"{self._emoji_html('🎬')} {count('last_run_videos')}"
                 f" &nbsp; {self._emoji_html('⚡')} {count('last_run_shorts')}"
                 f" &nbsp; {self._emoji_html('🔴')} {count('last_run_streams')}"
             )
             queue_count = count("last_run_queue")
-            if queue_count:
+            if active or queue_count:
                 media_counts += f" &nbsp; {self._emoji_html('📥')} {queue_count}"
-            lines.append(f"{self._emoji_html('📦')} {self.tr('report.downloaded')}: <b>{total}</b> &nbsp; {media_counts}")
+            label = self.tr("report.current" if active else "report.downloaded")
+            lines.append(f"{self._emoji_html('📦')} {self._html_text(label)}: <b>{total}</b> &nbsp; {media_counts}")
+        elif (status_info.get("last_run_stopped") or count("last_run_failed_count")
+              or count("last_run_channels_checked") < count("last_run_channels_total")):
+            lines.append(f"{self._emoji_html('⚠️')} {self.tr('report.unverified')}")
         else:
             lines.append(f"{self._emoji_html('📭')} {self.tr('report.no_new')}")
 
@@ -8087,12 +8370,13 @@ class MainWindow(QMainWindow):
             f" &nbsp; {self._emoji_html('⚡')} {today['shorts']}"
             f" &nbsp; {self._emoji_html('🔴')} {today['streams']}"
         )
-        if today["queue"]:
+        if active or today["queue"]:
             today_counts += f" &nbsp; {self._emoji_html('📥')} {today['queue']}"
         lines.append(f"{self._emoji_html('📅')} {self.tr('report.today')}: <b>{today['total']}</b> &nbsp; {today_counts}")
 
-        checked = count("last_run_channels_checked")
-        channels_total = count("last_run_channels_total")
+        checked = count("channels_checked" if active else "last_run_channels_checked")
+        channels_total = count("channels_total" if active else "last_run_channels_total")
+        checked = min(checked, channels_total)
         failed = count("last_run_failed_count")
         lines.append(
             f"{self._emoji_html('📺')} {self.tr('report.checked')}: {checked} / {channels_total}"
@@ -8105,8 +8389,14 @@ class MainWindow(QMainWindow):
         today = time.strftime("%Y-%m-%d", time.localtime())
         seen: set[str] = set()
         counts = {"total": 0, "videos": 0, "shorts": 0, "streams": 0, "queue": 0}
+        path = self.launcher.archive_details_file
         try:
-            lines = read_text_for_display(self.launcher.archive_details_file).splitlines()
+            metadata = path.stat()
+            cache_key = (str(path), today, metadata.st_mtime_ns, metadata.st_ctime_ns, metadata.st_size, metadata.st_ino)
+            cached = getattr(self, "_today_summary_cache", None)
+            if cached is not None and cached[0] == cache_key:
+                return dict(cached[1])
+            lines = read_text_for_display(path).splitlines()
         except Exception:
             return counts
         for line in lines:
@@ -8135,6 +8425,7 @@ class MainWindow(QMainWindow):
             type_name = str(entry.get("type") or "").strip().lower()
             if type_name in {"videos", "shorts", "streams", "queue"}:
                 counts[type_name] += 1
+        self._today_summary_cache = (cache_key, dict(counts))
         return counts
 
     def _last_download_text(self, status_info: dict):
@@ -8178,7 +8469,7 @@ class MainWindow(QMainWindow):
             timestamp = float(str(value or "").strip())
         except (TypeError, ValueError):
             return None
-        if timestamp <= 0 or timestamp > time.time() + 300:
+        if not math.isfinite(timestamp) or timestamp <= 0 or timestamp > time.time() + 300:
             return None
         return timestamp
 
@@ -8187,8 +8478,8 @@ class MainWindow(QMainWindow):
             return None
         latest = None
         try:
-            for path in self.launcher.final_dir.rglob("*.mp4"):
-                if path.is_file():
+            for path in self.launcher.final_dir.rglob("*"):
+                if path.suffix.lower() in {".mp4", ".mkv"} and path.is_file():
                     mtime = path.stat().st_mtime
                     latest = mtime if latest is None else max(latest, mtime)
         except Exception:
@@ -9688,6 +9979,32 @@ class MainWindow(QMainWindow):
         widgets["title"].setText(self.tr("preview.failed"))
         widgets["status"].setText(self.tr("preview.failed_detail", message=message))
 
+    def open_add_queue_list(self):
+        dialog = AddQueueListDialog(self)
+        dialog.setStyleSheet(self.styleSheet())
+        dialog.exec_()
+
+    def add_queue_list(self, text, *, redownload=False):
+        if self.launcher.is_running:
+            raise RuntimeError(self.tr("queue.batch_busy"))
+        locks = [SingleInstanceLock("yt_harvester_downloader.lock")]
+        if os.name != "nt":
+            locks.append(SingleInstanceLock("yt_harvester.lock", lock_dir="/tmp"))
+        try:
+            for lock in locks:
+                if not lock.acquire():
+                    raise RuntimeError(self.tr("queue.batch_busy"))
+            result = add_queue_batch(text, self.launcher.queue_file, self.launcher.archive_file,
+                                     self.launcher.archive_details_file, redownload=redownload)
+        finally:
+            for lock in reversed(locks):
+                lock.release()
+        self.refresh_queue()
+        self.refresh_overview()
+        if self.archive_window is not None:
+            self.archive_window.refresh()
+        return result
+
     def add_video_to_queue(self, context: str = "queue", *, front: bool = False, clear_after: bool = True, quiet: bool = False):
         widgets = self._preview_widgets(context)
         preview = self.current_previews.get(context, {})
@@ -10002,6 +10319,7 @@ class MainWindow(QMainWindow):
 def run_python_script_helper(script_name: str, args: list[str]) -> int:
     allowed = {
         "downloader.py",
+        "progressive_download.py",
         "check_channel_sections.py",
         "mark_channel_archived.py",
         "migrate_archive_details.py",
@@ -10132,9 +10450,11 @@ if __name__ == "__main__":
         raise SystemExit(run_launcher(sys.argv[2:], open_quick=True))
 
     if len(sys.argv) >= 2 and sys.argv[1] == "--run-yt-dlp":
-        raise SystemExit(run_yt_dlp_helper(sys.argv[2:]))
+        with helper_stdio():
+            raise SystemExit(run_yt_dlp_helper(sys.argv[2:]))
 
     if len(sys.argv) >= 3 and sys.argv[1] == "--run-script":
-        raise SystemExit(run_python_script_helper(sys.argv[2], sys.argv[3:]))
+        with helper_stdio():
+            raise SystemExit(run_python_script_helper(sys.argv[2], sys.argv[3:]))
 
     raise SystemExit(run_launcher(sys.argv[1:]))

@@ -291,4 +291,7 @@
     <string name="transfer_failed">Échec du transfert : vérifiez le mot de passe, le fichier et l’accès au stockage</string>
     <string name="transfer_archive_error">Rétablissez l’accès aux fichiers des archives ou actualisez leur disponibilité avant l’export</string>
     <string name="transfer_pending">Données importées ; redémarrez pour terminer la restauration des paramètres. Ne répétez pas l’import.</string>
+    <string name="skip_title">Ignorer ce téléchargement ?</string>
+    <string name="skip_later">Ignorer, mais télécharger plus tard</string>
+    <string name="skip_archive">Ignorer et marquer comme téléchargé</string>
 </resources>

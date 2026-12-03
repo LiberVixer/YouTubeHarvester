@@ -1,5 +1,44 @@
 """Complete built-in user-interface translations for YouTube Harvester."""
 
+NETWORK_TRANSLATIONS = {
+    "en": ("Waiting for network", "Last check incomplete", "Could not verify whether new videos are available"),
+    "ru": ("Ожидание восстановления сети", "Последняя проверка неполная", "Наличие новых видео не удалось проверить"),
+    "uk": ("Очікування відновлення мережі", "Остання перевірка неповна", "Не вдалося перевірити наявність нових відео"),
+    "be": ("Чаканне аднаўлення сеткі", "Апошняя праверка няпоўная", "Не ўдалося праверыць наяўнасць новых відэа"),
+    "fr": ("En attente du réseau", "Dernière vérification incomplète", "Impossible de vérifier la présence de nouvelles vidéos"),
+    "es": ("Esperando la conexión", "Última comprobación incompleta", "No se pudo comprobar si hay vídeos nuevos"),
+    "hi": ("नेटवर्क लौटने की प्रतीक्षा", "पिछली जाँच अधूरी है", "नए वीडियो की उपलब्धता की जाँच नहीं हो सकी"),
+    "zh": ("等待网络恢复", "上次检查未完成", "无法确认是否有新视频"),
+    "ja": ("ネットワークの復旧を待機中", "前回の確認は未完了", "新しい動画の有無を確認できませんでした"),
+    "ar": ("بانتظار عودة الشبكة", "الفحص الأخير غير مكتمل", "تعذر التحقق من وجود فيديوهات جديدة"),
+}
+
+FOXICMP_TRANSLATIONS = {
+    "en": ("Play in FoxicMP", "Preparing playback", "Preview is unavailable. The download will continue."),
+    "ru": ("Смотреть в FoxicMP", "Подготовка просмотра", "Предпросмотр недоступен. Скачивание продолжится."),
+    "uk": ("Дивитися у FoxicMP", "Підготовка перегляду", "Попередній перегляд недоступний. Завантаження триватиме."),
+    "be": ("Глядзець у FoxicMP", "Падрыхтоўка прагляду", "Папярэдні прагляд недаступны. Спампоўванне працягнецца."),
+    "fr": ("Lire dans FoxicMP", "Préparation de la lecture", "Aperçu indisponible. Le téléchargement continue."),
+    "es": ("Reproducir en FoxicMP", "Preparando reproducción", "Vista previa no disponible. La descarga continuará."),
+    "hi": ("FoxicMP में चलाएँ", "प्लेबैक तैयार हो रहा है", "पूर्वावलोकन उपलब्ध नहीं है। डाउनलोड जारी रहेगा।"),
+    "zh": ("在 FoxicMP 中播放", "正在准备播放", "预览不可用。下载将继续。"),
+    "ja": ("FoxicMP で再生", "再生を準備中", "プレビューを利用できません。ダウンロードは続行されます。"),
+    "ar": ("تشغيل في FoxicMP", "جارٍ تحضير التشغيل", "المعاينة غير متاحة. سيستمر التنزيل."),
+}
+
+SKIP_TRANSLATIONS = {
+    "en": ("Skip this download?", "Skip, but download later", "Skip and mark as downloaded"),
+    "ru": ("Не скачивать?", "Пропустить, но скачать позже", "Пропустить и пометить как скаченное"),
+    "uk": ("Не завантажувати?", "Пропустити, але завантажити пізніше", "Пропустити й позначити як завантажене"),
+    "be": ("Не спампоўваць?", "Прапусціць, але спампаваць пазней", "Прапусціць і пазначыць як спампаванае"),
+    "fr": ("Ignorer ce téléchargement ?", "Ignorer, mais télécharger plus tard", "Ignorer et marquer comme téléchargé"),
+    "es": ("¿Omitir esta descarga?", "Omitir, pero descargar más tarde", "Omitir y marcar como descargado"),
+    "hi": ("यह डाउनलोड छोड़ें?", "छोड़ें, लेकिन बाद में डाउनलोड करें", "छोड़ें और डाउनलोड किया हुआ चिह्नित करें"),
+    "zh": ("跳过此下载？", "跳过，稍后下载", "跳过并标记为已下载"),
+    "ja": ("このダウンロードをスキップしますか？", "スキップして後でダウンロード", "スキップしてダウンロード済みにする"),
+    "ar": ("تخطي هذا التنزيل؟", "تخطي والتنزيل لاحقًا", "تخطي ووضع علامة تم التنزيل"),
+}
+
 # Each locale intentionally contains a full key set. The application never needs
 # a network connection to render its translated interface.
 LOCALE_TRANSLATIONS = {
@@ -3476,4 +3515,202 @@ LOCALE_CHANNEL_SOURCE_TRANSLATIONS = {
 }
 
 for _language_code, _translations in LOCALE_CHANNEL_SOURCE_TRANSLATIONS.items():
+    LOCALE_TRANSLATIONS.setdefault(_language_code, {}).update(_translations)
+
+
+TIME_AGO_UNITS = {
+    "en": (("day", "days", "days"), ("hour", "hours", "hours"), ("minute", "minutes", "minutes")),
+    "ru": (("день", "дня", "дней"), ("час", "часа", "часов"), ("минуту", "минуты", "минут")),
+    "uk": (("день", "дні", "днів"), ("годину", "години", "годин"), ("хвилину", "хвилини", "хвилин")),
+    "be": (("дзень", "дні", "дзён"), ("гадзіну", "гадзіны", "гадзін"), ("хвіліну", "хвіліны", "хвілін")),
+    "fr": (("jour", "jours", "jours"), ("heure", "heures", "heures"), ("minute", "minutes", "minutes")),
+    "es": (("día", "días", "días"), ("hora", "horas", "horas"), ("minuto", "minutos", "minutos")),
+    "hi": (("दिन", "दिन", "दिन"), ("घंटा", "घंटे", "घंटे"), ("मिनट", "मिनट", "मिनट")),
+    "zh": (("天", "天", "天"), ("小时", "小时", "小时"), ("分钟", "分钟", "分钟")),
+    "ja": (("日", "日", "日"), ("時間", "時間", "時間"), ("分", "分", "分")),
+    "ar": (("يوم", "يومين", "أيام", "يوماً"), ("ساعة", "ساعتين", "ساعات", "ساعة"), ("دقيقة", "دقيقتين", "دقائق", "دقيقة")),
+}
+
+
+QUEUE_BATCH_TRANSLATIONS = {
+    "en": {
+        "queue.batch_title": "Add list",
+        "queue.batch_redownload": "Download again",
+        "queue.batch_redownload_tip": "Remove archive records for these videos. Files on disk are kept; new records are written after a successful download.",
+        "queue.batch_submit": "Check and add to queue",
+        "queue.batch_added": "Added: {count}",
+        "queue.batch_duplicates": "Duplicates / already queued: {count}",
+        "queue.batch_archived": "Already archived: {count}",
+        "queue.batch_reset": "Prepared for another download: {count}",
+        "queue.batch_line_error": 'Line "{number}": could not add, invalid or unsupported video link.',
+        "queue.batch_failed": "Could not save the list: {error}",
+        "queue.batch_busy": "Stop downloading before adding the list so the queue and archive are not modified simultaneously.",
+    },
+    "ru": {
+        "queue.batch_title": "Добавить список",
+        "queue.batch_redownload": "Скачать повторно",
+        "queue.batch_redownload_tip": "Убрать записи этих видео из архива. Файлы на диске останутся; новые записи появятся после успешного скачивания.",
+        "queue.batch_submit": "Проверить и добавить в очередь",
+        "queue.batch_added": "Добавлено: {count}",
+        "queue.batch_duplicates": "Повторы / уже в очереди: {count}",
+        "queue.batch_archived": "Уже в архиве: {count}",
+        "queue.batch_reset": "Подготовлено к повторному скачиванию: {count}",
+        "queue.batch_line_error": 'Строка "{number}": ошибка добавления, некорректная или неподдерживаемая ссылка на видео.',
+        "queue.batch_failed": "Не удалось сохранить список: {error}",
+        "queue.batch_busy": "Остановите скачивание перед добавлением списка, чтобы очередь и архив не изменялись одновременно.",
+    },
+    "uk": {
+        "queue.batch_title": "Додати список",
+        "queue.batch_redownload": "Завантажити повторно",
+        "queue.batch_redownload_tip": "Прибрати записи цих відео з архіву. Файли на диску залишаться; нові записи з'являться після успішного завантаження.",
+        "queue.batch_submit": "Перевірити й додати до черги",
+        "queue.batch_added": "Додано: {count}",
+        "queue.batch_duplicates": "Повтори / уже в черзі: {count}",
+        "queue.batch_archived": "Уже в архіві: {count}",
+        "queue.batch_reset": "Підготовлено до повторного завантаження: {count}",
+        "queue.batch_line_error": 'Рядок "{number}": помилка додавання, некоректне або непідтримуване посилання на відео.',
+        "queue.batch_failed": "Не вдалося зберегти список: {error}",
+        "queue.batch_busy": "Зупиніть завантаження перед додаванням списку, щоб черга й архів не змінювалися одночасно.",
+    },
+    "be": {
+        "queue.batch_title": "Дадаць спіс",
+        "queue.batch_redownload": "Спампаваць паўторна",
+        "queue.batch_redownload_tip": "Прыбраць запісы гэтых відэа з архіва. Файлы на дыску застануцца; новыя запісы з'явяцца пасля паспяховага спампоўвання.",
+        "queue.batch_submit": "Праверыць і дадаць у чаргу",
+        "queue.batch_added": "Дададзена: {count}",
+        "queue.batch_duplicates": "Паўторы / ужо ў чарзе: {count}",
+        "queue.batch_archived": "Ужо ў архіве: {count}",
+        "queue.batch_reset": "Падрыхтавана да паўторнага спампоўвання: {count}",
+        "queue.batch_line_error": 'Радок "{number}": памылка дадання, некарэктная або непадтрымліваемая спасылка на відэа.',
+        "queue.batch_failed": "Не ўдалося захаваць спіс: {error}",
+        "queue.batch_busy": "Спыніце спампоўванне перад даданнем спіса, каб чарга і архіў не змяняліся адначасова.",
+    },
+    "fr": {
+        "queue.batch_title": "Ajouter une liste",
+        "queue.batch_redownload": "Télécharger à nouveau",
+        "queue.batch_redownload_tip": "Retirer ces vidéos de l'archive sans supprimer les fichiers. Les nouvelles entrées seront enregistrées après un téléchargement réussi.",
+        "queue.batch_submit": "Vérifier et ajouter à la file",
+        "queue.batch_added": "Ajoutés : {count}",
+        "queue.batch_duplicates": "Doublons / déjà en file : {count}",
+        "queue.batch_archived": "Déjà archivés : {count}",
+        "queue.batch_reset": "Prêts à être téléchargés à nouveau : {count}",
+        "queue.batch_line_error": 'Ligne "{number}" : ajout impossible, lien vidéo invalide ou non pris en charge.',
+        "queue.batch_failed": "Impossible d'enregistrer la liste : {error}",
+        "queue.batch_busy": "Arrêtez le téléchargement avant d'ajouter la liste pour éviter de modifier simultanément la file et l'archive.",
+    },
+    "es": {
+        "queue.batch_title": "Añadir lista",
+        "queue.batch_redownload": "Descargar de nuevo",
+        "queue.batch_redownload_tip": "Eliminar estas entradas del archivo sin borrar los archivos del disco. Se registrarán de nuevo tras una descarga correcta.",
+        "queue.batch_submit": "Comprobar y añadir a la cola",
+        "queue.batch_added": "Añadidos: {count}",
+        "queue.batch_duplicates": "Duplicados / ya en la cola: {count}",
+        "queue.batch_archived": "Ya archivados: {count}",
+        "queue.batch_reset": "Preparados para descargar de nuevo: {count}",
+        "queue.batch_line_error": 'Línea "{number}": error al añadir, enlace de vídeo no válido o no compatible.',
+        "queue.batch_failed": "No se pudo guardar la lista: {error}",
+        "queue.batch_busy": "Detén la descarga antes de añadir la lista para no modificar la cola y el archivo simultáneamente.",
+    },
+    "hi": {
+        "queue.batch_title": "सूची जोड़ें",
+        "queue.batch_redownload": "फिर से डाउनलोड करें",
+        "queue.batch_redownload_tip": "इन वीडियो के संग्रह रिकॉर्ड हटाएँ। डिस्क की फ़ाइलें रहेंगी; सफल डाउनलोड के बाद नए रिकॉर्ड लिखे जाएँगे।",
+        "queue.batch_submit": "जाँचें और कतार में जोड़ें",
+        "queue.batch_added": "जोड़े गए: {count}",
+        "queue.batch_duplicates": "दोहराए गए / पहले से कतार में: {count}",
+        "queue.batch_archived": "पहले से संग्रह में: {count}",
+        "queue.batch_reset": "दोबारा डाउनलोड के लिए तैयार: {count}",
+        "queue.batch_line_error": 'पंक्ति "{number}": जोड़ने में त्रुटि, अमान्य या असमर्थित वीडियो लिंक।',
+        "queue.batch_failed": "सूची सहेजी नहीं जा सकी: {error}",
+        "queue.batch_busy": "सूची जोड़ने से पहले डाउनलोड रोकें ताकि कतार और संग्रह एक साथ न बदलें।",
+    },
+    "zh": {
+        "queue.batch_title": "添加列表",
+        "queue.batch_redownload": "重新下载",
+        "queue.batch_redownload_tip": "移除这些视频的归档记录，但保留磁盘文件。下载成功后重新写入记录。",
+        "queue.batch_submit": "检查并加入队列",
+        "queue.batch_added": "已添加：{count}",
+        "queue.batch_duplicates": "重复或已在队列中：{count}",
+        "queue.batch_archived": "已归档：{count}",
+        "queue.batch_reset": "已准备重新下载：{count}",
+        "queue.batch_line_error": '第 "{number}" 行：添加失败，视频链接无效或不受支持。',
+        "queue.batch_failed": "无法保存列表：{error}",
+        "queue.batch_busy": "添加列表前请停止下载，避免同时修改队列和归档。",
+    },
+    "ja": {
+        "queue.batch_title": "リストを追加",
+        "queue.batch_redownload": "再ダウンロード",
+        "queue.batch_redownload_tip": "動画のアーカイブ記録を削除します。ディスク上のファイルは残り、ダウンロード成功後に再記録されます。",
+        "queue.batch_submit": "確認してキューに追加",
+        "queue.batch_added": "追加済み：{count}",
+        "queue.batch_duplicates": "重複・キューに登録済み：{count}",
+        "queue.batch_archived": "アーカイブ済み：{count}",
+        "queue.batch_reset": "再ダウンロード準備済み：{count}",
+        "queue.batch_line_error": '行 "{number}"：追加エラー。動画リンクが無効または未対応です。',
+        "queue.batch_failed": "リストを保存できませんでした：{error}",
+        "queue.batch_busy": "キューとアーカイブの同時変更を避けるため、追加前にダウンロードを停止してください。",
+    },
+    "ar": {
+        "queue.batch_title": "إضافة قائمة",
+        "queue.batch_redownload": "تنزيل مرة أخرى",
+        "queue.batch_redownload_tip": "إزالة سجلات هذه الفيديوهات من الأرشيف مع الاحتفاظ بالملفات على القرص. تُكتب سجلات جديدة بعد نجاح التنزيل.",
+        "queue.batch_submit": "فحص وإضافة إلى قائمة الانتظار",
+        "queue.batch_added": "تمت الإضافة: {count}",
+        "queue.batch_duplicates": "مكرر أو في الانتظار بالفعل: {count}",
+        "queue.batch_archived": "مؤرشف بالفعل: {count}",
+        "queue.batch_reset": "جاهز للتنزيل مرة أخرى: {count}",
+        "queue.batch_line_error": 'السطر "{number}": خطأ في الإضافة، رابط الفيديو غير صالح أو غير مدعوم.',
+        "queue.batch_failed": "تعذر حفظ القائمة: {error}",
+        "queue.batch_busy": "أوقف التنزيل قبل إضافة القائمة لتجنب تعديل قائمة الانتظار والأرشيف في الوقت نفسه.",
+    },
+}
+
+for _language_code, _translations in QUEUE_BATCH_TRANSLATIONS.items():
+    LOCALE_TRANSLATIONS.setdefault(_language_code, {}).update(_translations)
+
+
+OVERVIEW_STATISTICS_TRANSLATIONS = {
+    "en": {
+        "report.running": "Check in progress", "report.current": "This run",
+        "report.not_run": "No checks yet", "report.less_minute": "less than a minute",
+    },
+    "ru": {
+        "report.running": "Проверка идёт", "report.current": "За текущий запуск",
+        "report.not_run": "Проверка ещё не запускалась", "report.less_minute": "меньше минуты",
+    },
+    "uk": {
+        "report.running": "Перевірка триває", "report.current": "За поточний запуск",
+        "report.not_run": "Перевірка ще не запускалася", "report.less_minute": "менше хвилини",
+    },
+    "be": {
+        "report.running": "Праверка ідзе", "report.current": "За бягучы запуск",
+        "report.not_run": "Праверка яшчэ не запускалася", "report.less_minute": "менш за хвіліну",
+    },
+    "fr": {
+        "report.running": "Vérification en cours", "report.current": "Cette exécution",
+        "report.not_run": "Aucune vérification effectuée", "report.less_minute": "moins d'une minute",
+    },
+    "es": {
+        "report.running": "Comprobación en curso", "report.current": "En esta ejecución",
+        "report.not_run": "Aún no se ha comprobado", "report.less_minute": "menos de un minuto",
+    },
+    "hi": {
+        "report.running": "जाँच जारी है", "report.current": "इस बार",
+        "report.not_run": "अभी तक जाँच नहीं हुई", "report.less_minute": "एक मिनट से कम",
+    },
+    "zh": {
+        "report.running": "正在检查", "report.current": "本次下载",
+        "report.not_run": "尚未运行检查", "report.less_minute": "不到一分钟",
+    },
+    "ja": {
+        "report.running": "確認中", "report.current": "今回のダウンロード",
+        "report.not_run": "まだ確認していません", "report.less_minute": "1分未満",
+    },
+    "ar": {
+        "report.running": "الفحص جارٍ", "report.current": "في هذا التشغيل",
+        "report.not_run": "لم يُجرَ فحص بعد", "report.less_minute": "أقل من دقيقة",
+    },
+}
+
+for _language_code, _translations in OVERVIEW_STATISTICS_TRANSLATIONS.items():
     LOCALE_TRANSLATIONS.setdefault(_language_code, {}).update(_translations)

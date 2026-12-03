@@ -2,10 +2,10 @@ param(
     [switch]$Offline,
     [string]$Wheelhouse = "",
     [string]$FfmpegDir = "",
-    [string]$FfmpegUrl = "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip",
+    [string]$FfmpegUrl = "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip",
     [switch]$SkipFfmpegDownload,
     [string]$DenoDir = "",
-    [string]$DenoUrl = "https://github.com/denoland/deno/releases/download/v2.9.7/deno-x86_64-pc-windows-msvc.zip",
+    [string]$DenoUrl = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip",
     [switch]$SkipDenoDownload
 )
 
@@ -21,12 +21,12 @@ $WorkDir = Join-Path $RootDir "dist\pyinstaller-build"
 $SpecDir = Join-Path $RootDir "dist\pyinstaller-spec"
 $FfmpegCacheDir = Join-Path $RootDir "dist\ffmpeg-cache"
 $DenoCacheDir = Join-Path $RootDir "dist\deno-cache"
-$PinnedFfmpegUrl = "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip"
-$PinnedDenoUrl = "https://github.com/denoland/deno/releases/download/v2.9.7/deno-x86_64-pc-windows-msvc.zip"
-$ExpectedFfmpegVersion = "9.0.2"
-$ExpectedDenoVersion = "2.9.7"
-$ExpectedFfmpegSha256 = "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba"
-$ExpectedDenoSha256 = "a0c3101b4158d1dfb7d6a78a7bf0f3de80c96bb423c152beec8beb22786f2238"
+$PinnedFfmpegUrl = "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip"
+$PinnedDenoUrl = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip"
+$ExpectedFfmpegVersion = "9.1"
+$ExpectedDenoVersion = "2.9.8"
+$ExpectedFfmpegSha256 = "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
+$ExpectedDenoSha256 = "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf"
 $WheelhouseWasProvided = -not [string]::IsNullOrWhiteSpace($Wheelhouse)
 $FfmpegDirWasProvided = -not [string]::IsNullOrWhiteSpace($FfmpegDir)
 $DenoDirWasProvided = -not [string]::IsNullOrWhiteSpace($DenoDir)
@@ -37,9 +37,16 @@ function Invoke-Checked {
         [string[]]$Arguments
     )
 
-    & $FilePath @Arguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "Command failed with exit code ${LASTEXITCODE}: $FilePath $($Arguments -join ' ')"
+    $preference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        & $FilePath @Arguments
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $preference
+    }
+    if ($exitCode -ne 0) {
+        throw "Command failed with exit code ${exitCode}: $FilePath $($Arguments -join ' ')"
     }
 }
 
@@ -372,7 +379,7 @@ function Resolve-DenoExe {
 if (-not (Test-Path $VenvPython)) {
     $pyLauncher = Get-Command "py.exe" -ErrorAction SilentlyContinue
     if ($pyLauncher) {
-        Invoke-Checked $pyLauncher.Source @("-3", "-m", "venv", (Join-Path $RootDir ".venv"))
+        Invoke-Checked $pyLauncher.Source @("-3.12", "-m", "venv", (Join-Path $RootDir ".venv"))
     } else {
         Invoke-Checked "python" @("-m", "venv", (Join-Path $RootDir ".venv"))
     }
@@ -407,7 +414,7 @@ if ($OfflineMode) {
 
 Invoke-Checked $VenvPython @(
     "-c",
-    "import importlib.metadata as m, yt_dlp_ejs; expected={'PyQt5':'5.15.11','pynput':'1.8.2','yt-dlp':'2026.8.19','yt-dlp-ejs':'0.8.0','pyinstaller':'6.22.3','pillow':'12.3.0'}; actual={name:m.version(name) for name in expected}; print('; '.join(f'{name} {actual[name]}' for name in expected)); raise SystemExit(0 if actual == expected else f'version mismatch: {actual} != {expected}')"
+    "import importlib.metadata as m, yt_dlp_ejs; expected={'PyQt5':'5.15.11','pynput':'1.8.2','yt-dlp':'2026.11.23','yt-dlp-ejs':'0.8.0','pyinstaller':'6.22.3','pillow':'12.3.0'}; actual={name:m.version(name) for name in expected}; print('; '.join(f'{name} {actual[name]}' for name in expected)); raise SystemExit(0 if actual == expected else f'version mismatch: {actual} != {expected}')"
 )
 Invoke-Checked $VenvPython @("-m", "pip", "check")
 
@@ -452,7 +459,9 @@ $pyInstallerArgs = @(
     "--version-file", (Join-Path $ScriptDir "version_info.txt"),
     "--collect-all", "yt_dlp",
     "--collect-all", "yt_dlp_ejs",
+    "--collect-submodules", "scripts",
     "--add-data", "$RootDir\yth_common.py;.",
+    "--add-data", "$RootDir\yth_queue.py;.",
     "--add-data", "$RootDir\yth_updater.py;.",
     "--add-data", "$RootDir\yth_app_updater.py;.",
     "--add-data", "$RootDir\assets;assets",
@@ -466,6 +475,36 @@ $pyInstallerArgs = @(
     (Join-Path $RootDir "tray_launcher.py")
 )
 Invoke-Checked $VenvPython $pyInstallerArgs
+
+$ffmpegLicense = @(
+    (Join-Path $FfmpegBinDir "LICENSE"),
+    (Join-Path $FfmpegBinDir "LICENSE.txt"),
+    (Join-Path (Split-Path -Parent $FfmpegBinDir) "LICENSE"),
+    (Join-Path (Split-Path -Parent $FfmpegBinDir) "LICENSE.txt")
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $ffmpegLicense) { throw "The FFmpeg distribution license must accompany its binaries" }
+Copy-Item -LiteralPath $ffmpegLicense -Destination (Join-Path $DistDir "YouTubeHarvester\_internal\ffmpeg\LICENSE.txt")
+
+# Optional clean player distributions are supplied locally; offline builds never
+# fetch a player or copy a developer's INI/history into a public package.
+foreach ($player in @(
+    @{ Folder = "FoxicMPq"; Executables = @("FoxicMPq.exe", "foxicmp-qt.exe") },
+    @{ Folder = "FoxicMP"; Executables = @("FoxicMP64.exe", "FoxicMP.exe") }
+)) {
+    $source = Join-Path $RootDir $player.Folder
+    $available = @($player.Executables | Where-Object { Test-Path (Join-Path $source $_) })
+    if ($available.Count -eq 0) { continue }
+    $destination = Join-Path "$DistDir\YouTubeHarvester" $player.Folder
+    $extensions = @(".exe", ".dll", ".ax", ".manifest", ".conf", ".qm", ".pak", ".ttf", ".otf", ".png", ".svg", ".hlsl", ".glsl", ".hook", ".json", ".txt", ".md")
+    Get-ChildItem $source -Recurse -File | Where-Object {
+        $extensions -contains $_.Extension.ToLowerInvariant() -or $_.Name -match '^(LICENSE|COPYING|NOTICE)(\..*)?$'
+    } | ForEach-Object {
+        $relative = $_.FullName.Substring($source.Length).TrimStart('\', '/')
+        $target = Join-Path $destination $relative
+        New-Item -ItemType Directory -Force -Path (Split-Path $target -Parent) | Out-Null
+        Copy-Item -LiteralPath $_.FullName -Destination $target
+    }
+}
 
 Write-Host ""
 Write-Host "Build complete:"

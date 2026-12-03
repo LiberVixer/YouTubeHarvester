@@ -287,4 +287,7 @@
     <string name="transfer_failed">स्थानांतरण विफल: पासवर्ड, फ़ाइल और संग्रहण की पहुँच जाँचें</string>
     <string name="transfer_archive_error">निर्यात से पहले संग्रह की फ़ाइलों की पहुँच बहाल करें या उनकी उपलब्धता ताज़ा करें</string>
     <string name="transfer_pending">डेटा आयात हुआ; सेटिंग बहाल करने के लिए ऐप दोबारा शुरू करें। फिर से आयात न करें।</string>
+    <string name="skip_title">यह डाउनलोड छोड़ें?</string>
+    <string name="skip_later">छोड़ें, लेकिन बाद में डाउनलोड करें</string>
+    <string name="skip_archive">छोड़ें और डाउनलोड किया हुआ चिह्नित करें</string>
 </resources>

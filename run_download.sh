@@ -77,6 +77,7 @@ STATUS_DOWNLOAD_STAGE=""
 STATUS_PROGRESS_BUCKET=""
 STATUS_CHANNELS_TOTAL=0
 STATUS_CHANNELS_CHECKED=0
+STATUS_RUN_STARTED_AT=$(date +%s)
 STATUS_RUN_COMPLETED_AT=0
 STATUS_DOWNLOADED_VIDEOS=0
 STATUS_DOWNLOADED_SHORTS=0
@@ -312,6 +313,7 @@ write_status() {
   "download_stage": "$(json_escape "$STATUS_DOWNLOAD_STAGE")",
   "channels_total": $STATUS_CHANNELS_TOTAL,
   "channels_checked": $STATUS_CHANNELS_CHECKED,
+  "run_started_at": $STATUS_RUN_STARTED_AT,
   "last_run_completed_at": $STATUS_RUN_COMPLETED_AT,
   "last_run_stopped": $([ "$STATUS_STATE" = "stopped" ] && printf true || printf false),
   "last_run_new_count": $((STATUS_DOWNLOADED_VIDEOS + STATUS_DOWNLOADED_SHORTS + STATUS_DOWNLOADED_STREAMS + STATUS_DOWNLOADED_QUEUE)),

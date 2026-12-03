@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEB_VERSION="${1:-1.2.1}"
-RELEASE_VERSION="${2:-1.2.1}"
+DEB_VERSION="${1:-1.2.2}"
+RELEASE_VERSION="${2:-1.2.2}"
 RELEASE_DIR="${3:-$ROOT_DIR/dist/release}"
 mkdir -p "$RELEASE_DIR"
 RELEASE_DIR="$(cd "$RELEASE_DIR" && pwd)"
@@ -11,8 +11,12 @@ SOURCE_TAR="$RELEASE_DIR/YouTubeHarvester_${RELEASE_VERSION}_source.tar.gz"
 DEB_SOURCE="$ROOT_DIR/dist/yt-harvester_${DEB_VERSION}_all.deb"
 DEB_TARGET="$RELEASE_DIR/YouTubeHarvester_${RELEASE_VERSION}_linux_all.deb"
 
-"$ROOT_DIR/packaging/build_deb.sh" "$DEB_VERSION"
+YTD_FOXICMP_DIR="" YTD_MEDIA_TOOLS_DIR="" "$ROOT_DIR/packaging/build_deb.sh" "$DEB_VERSION"
 cp "$DEB_SOURCE" "$DEB_TARGET"
+if [ -n "${YTD_FOXICMP_DIR:-}" ]; then
+    "$ROOT_DIR/packaging/build_deb.sh" "$DEB_VERSION"
+    cp "$ROOT_DIR/dist/yt-harvester_${DEB_VERSION}_amd64.deb" "$RELEASE_DIR/YouTubeHarvester_${RELEASE_VERSION}_linux_amd64.deb"
+fi
 
 SOURCE_ROOT="YouTubeHarvester-${RELEASE_VERSION}"
 if git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -32,6 +36,48 @@ if git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         printf 'i18n_locales.py\0' >> "$SOURCE_LIST"
     fi
     for required_file in \
+        scripts/progressive_download.py \
+        scripts/progressive_session.py \
+        scripts/progressive_hls.py \
+        scripts/progressive_pipe.py \
+        scripts/foxicmp_preview.py \
+        scripts/foxicmp_profiles.py \
+        scripts/foxicmp_remux.py \
+        scripts/foxicmp_windows.py \
+        scripts/foxicmp/__init__.py \
+        scripts/foxicmp/progressive_client.py \
+        scripts/foxicmp/progressive_windows.py \
+        scripts/foxicmp/progressive_integrity.py \
+        scripts/foxicmp/progressive_schema.py \
+        scripts/foxicmp/progressive_v2.py \
+        scripts/foxicmp/LICENSE.txt \
+        scripts/foxicmp/UPSTREAM.json \
+        scripts/foxicmp/README.md \
+        tests/test_foxicmp_preview.py \
+        tests/test_foxicmp_profiles.py \
+        tests/test_foxicmp_profiles_http.py \
+        tests/test_foxicmp_profiles_player.py \
+        tests/test_foxicmp_remux.py \
+        tests/run_foxicmp_real_profiles.py \
+        tests/run_foxicmp_offline_acceptance.py \
+        tests/run_foxicmp_windows_qa.ps1 \
+        tests/test_foxicmp_windows.py \
+        tests/test_foxicmp_player.py \
+        tests/run_foxicmp_youtube_acceptance.py \
+        tests/foxicmp_long_srt_test.cpp \
+        tests/test_progressive_gui.py \
+        tests/test_progressive_offline.py \
+        docs/foxicmp-linux-integration-20261121.md \
+        docs/foxicmp-profiles-20261122.md \
+        docs/foxicmp-windows-integration-20261122.md \
+        yth_queue.py \
+        tests/test_queue_batch.py \
+        tests/test_queue_batch_ui.py \
+        tests/test_overview_statistics.py \
+        tests/test_overview_statistics_gui.py \
+        tests/test_network_wait.py \
+        tests/test_telegram_preview.py \
+        tests/test_last_run_report.py \
         requirements-build.txt \
         requirements-linux-lock.txt \
         requirements-windows-lock.txt \
@@ -100,6 +146,9 @@ fi
     cd "$RELEASE_DIR"
     sha256sum "YouTubeHarvester_${RELEASE_VERSION}_linux_all.deb" \
               "YouTubeHarvester_${RELEASE_VERSION}_source.tar.gz" > "SHA256SUMS-linux.txt"
+    if [ -n "${YTD_FOXICMP_DIR:-}" ]; then
+        sha256sum "YouTubeHarvester_${RELEASE_VERSION}_linux_amd64.deb" >> "SHA256SUMS-linux.txt"
+    fi
 )
 
 echo "Release files:"

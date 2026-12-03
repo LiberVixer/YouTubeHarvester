@@ -1,8 +1,8 @@
 # Offline Windows Build
 
-Target machine used for the 1.2.1 Windows build:
+Target machine for the 1.2.2 Windows build:
 
-- Python 3.11 x64 or Python 3.12 x64
+- Python 3.12 x64 (matches the release lock and CI)
 - Git for Windows x64
 - Inno Setup 7.1 (Inno Setup 6 is also supported)
 - WiX Toolset 7
@@ -11,25 +11,26 @@ Target machine used for the 1.2.1 Windows build:
 ## 1. Prepare Files On A Machine With Internet
 
 Use a Windows x64 machine with the same Python version as the offline target
-machine. For Python 3.11:
+machine. For Python 3.12:
 
 ```powershell
 git clone https://github.com/LiberVixer/YouTubeHarvester.git
 cd YouTubeHarvester
-py -3.11 -m pip download -r requirements-windows-lock.txt -d wheelhouse
+py -3.12 -m pip download -r requirements-windows-lock.txt -d wheelhouse
 ```
 
-Download the Windows x64 FFmpeg 9.0.2 essentials build and put `ffmpeg.exe` and
-`ffprobe.exe` into a folder named `ffmpeg`. The expected layout is:
+Download the Windows x64 FFmpeg 9.1 essentials build and retain its original
+`LICENSE` beside the `bin` directory containing `ffmpeg.exe` and `ffprobe.exe`.
 
-Download Windows x64 Deno 2.9.7 from the Deno GitHub releases and put
+Download Windows x64 Deno 2.9.8 from the Deno GitHub releases and put
 `deno.exe` into a folder named `deno`. Download `deno`, not `denort`.
 
 ```text
-YouTubeHarvester-1.2.1-offline\
+YouTubeHarvester-1.2.2-offline\
   deno\
     deno.exe
   ffmpeg\
+    LICENSE
     bin\
       ffmpeg.exe
       ffprobe.exe
@@ -37,10 +38,13 @@ YouTubeHarvester-1.2.1-offline\
   wheelhouse\
 ```
 
-For Python 3.12:
+On Linux, download the fully pinned Windows wheels without evaluating Linux
+transitive dependency markers; the lock already lists all Windows dependencies:
 
-```powershell
-py -3.12 -m pip download -r requirements-windows-lock.txt -d wheelhouse
+```bash
+python3 -m pip download --no-deps --only-binary=:all: --platform win_amd64 \
+  --python-version 312 --implementation cp --abi cp312 \
+  -r requirements-windows-lock.txt -d wheelhouse
 ```
 
 Copy the whole `YouTubeHarvester` folder, including the new `wheelhouse`,
@@ -58,6 +62,11 @@ YouTubeHarvester\
   tray_launcher.py
   ...
 ```
+
+Stage the pinned Classic portable distribution into a new `source/FoxicMP`
+folder with `scripts/fetch_foxicmp.py --platform windows --archive <zip>
+--output <new-folder>` before building. Do not copy a personal player profile.
+Windows release testing uses Classic only, not Windows Qt.
 
 ## 2. Check Offline Windows Machine
 
@@ -88,9 +97,9 @@ powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 -
 Expected output files:
 
 ```text
-dist\release\YouTubeHarvester_1.2.1_windows_portable.zip
-dist\release\YouTubeHarvester_1.2.1_windows_setup.exe
-dist\release\YouTubeHarvester_1.2.1_windows_x64.msi
+dist\release\YouTubeHarvester_1.2.2_windows_portable.zip
+dist\release\YouTubeHarvester_1.2.2_windows_setup.exe
+dist\release\YouTubeHarvester_1.2.2_windows_x64.msi
 dist\release\SHA256SUMS-windows.txt
 ```
 

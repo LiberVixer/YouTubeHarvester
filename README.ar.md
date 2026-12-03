@@ -1,4 +1,4 @@
-# YouTube Harvester 1.2.1
+# YouTube Harvester 1.2.2
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="شعار YouTube Harvester" width="128">
@@ -21,17 +21,17 @@
 برنامج متعدد اللغات لـ **Linux وWindows وAndroid**: متابعة قنوات YouTube وRutube، تنزيل فيديوهات منفردة من YouTube/Rutube/VK، قائمة انتظار وأرشيف وجدولة، وإرسال اختياري للملفات أو الإشعارات إلى Telegram.
 </p>
 
-## الإصدار 1.2.1
+## الإصدار 1.2.2
 
-تحديث الوثائق: **2026-10-05**.
+2026-12-03. يجري إعداد **1.2.2**؛ وتبقى **1.2.1** النسخة المستقرة المنشورة حتى التحقق من الملفات الجديدة. تستخدم المعاينة **FoxicMP 0.2.3**: Qt على Linux وClassic على Windows. تشمل المصادر التشغيل أثناء التنزيل وأولوية البيانات الوصفية وإعادة الفتح وإضافة قائمة للطابور والإحصاءات الحية وانتظار عودة الشبكة. تبقى الإعدادات ولقطات الشاشة محفوظة.
 
-المصادر والحزم المحلية الحالية هي **1.2.1** دون beta/prerelease. Android يستخدم `versionCode 120100`؛ النسخ الداخلية تحتفظ بـ `-debug`. أعيد بناء Windows من المصادر الحالية نفسها المستخدمة في Linux، بما فيها Rutube والتعافي بعد قطع التنزيل.
+Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
+TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
+Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.04 x64).
+Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
+Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-**الإصدار المستقر 1.2.1 لـ Linux وWindows وAndroid.** حزم الحاسوب وأربعة APK متاحة دون beta/prerelease. تستخدم APK العامة شهادة الإصدار الدائمة.
-
-Linux وWindows يستخدمان محرك Python/yt-dlp نفسه؛ محرك Bash القديم محفوظ كشيفرة قديمة معطلة فقط.
-
-[التحقق من الإصدار](docs/version-1.2.1-20261003.md) · [إعداد 1.2.1](docs/releases/1.2.1.md).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 ## ميزات نسخة الحاسوب
 
@@ -236,9 +236,9 @@ PROXY_URL=127.0.0.1:9050
 
 | المكون | تطوير الحاسوب / Windows | Android |
 | --- | --- | --- |
-| yt-dlp | 2026.08.19 | 2026.08.19 |
-| FFmpeg / FFprobe | 9.0.2 | 7.1.1 |
-| Deno / QuickJS | Deno 2.9.7 | QuickJS 2026-06-04 |
+| yt-dlp | 2026.11.23 | 2026.11.23 |
+| FFmpeg / FFprobe | 9.1 | 7.1.1 |
+| Deno / QuickJS | Deno 2.9.8 | QuickJS 2026-06-04 |
 | PyQt5 / Compose BOM | PyQt5 5.15.11 | Compose 2026.09.00 |
 | Qt runtime | Linux 5.15.19 / Windows 5.15.2 | - |
 | Room / WorkManager | - | 2.8.5 / 2.12.0 |
@@ -257,14 +257,14 @@ Android يحتفظ بـ Python 3.12.11 وOpenSSL 3.5.2 وFFmpeg 7.1.1 upstream؛
 Linux:
 
 ```bash
-packaging/build_release.sh 1.2.1 1.2.1
+packaging/build_release.sh 1.2.2 1.2.2
 ```
 
 Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 `
-  -Version 1.2.1 -MsiVersion 1.2.1
+  -Version 1.2.2 -MsiVersion 1.2.2
 ```
 
 Android (JDK 17, Android SDK, Gradle Wrapper):

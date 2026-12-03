@@ -1,4 +1,4 @@
-# YouTube Harvester 1.2.1
+# YouTube Harvester 1.2.2
 
 <p align="center">
   <img src="assets/yt-harvester.png" alt="YouTube Harvester ロゴ" width="128">
@@ -19,17 +19,17 @@
 
 **Linux、Windows、Android** 向けの多言語ダウンロードアプリ。YouTube/Rutube チャンネル監視、単体の YouTube/Rutube/VK 動画、キュー、アーカイブ、予約実行、任意の Telegram 送信に対応します。
 
-## バージョン 1.2.1
+## バージョン 1.2.2
 
-文書更新：**2026-10-05**。
+2026-12-03. **1.2.2** を準備中です。新しい配布物の検証が完了するまで、公開済み安定版は **1.2.1** です。プレビューは **FoxicMP 0.2.3** を使用し、Linux は Qt、Windows は Classic のみを検証します。ダウンロード中の再生、メタデータ優先、再オープン、リスト追加、動的統計、ネットワーク復旧待ちを含みます。設定と既存の画像は保持します。
 
-現在のソースとローカル配布物は **1.2.1** で、beta/prerelease 表記はありません。Android は `versionCode 120100`、内部デバッグ版は `-debug` を保持します。Windows は Linux と同じ最新デスクトップソースから再ビルドされ、Rutube と中断後の復旧修正を含みます。
+Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
+TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
+Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.04 x64).
+Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
+Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-**Linux、Windows、Android 向け安定版 1.2.1。** PC パッケージと四つの APK を beta/prerelease 表記なしで公開します。公開 APK は恒久証明書で署名されています。
-
-Linux と Windows は共通の Python/yt-dlp エンジンを使用します。旧 Bash は無効な歴史的コードとしてのみ残ります。
-
-[バージョン検証記録](docs/version-1.2.1-20261003.md) · [1.2.1 公開準備](docs/releases/1.2.1.md).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
 
 ## デスクトップの機能
 
@@ -264,9 +264,9 @@ PROXY_URL=127.0.0.1:9050
 
 | コンポーネント | PC 開発 / Windows | Android |
 | --- | --- | --- |
-| yt-dlp | 2026.08.19 | 2026.08.19 |
-| FFmpeg / FFprobe | 9.0.2 | 7.1.1 |
-| Deno / QuickJS | Deno 2.9.7 | QuickJS 2026-06-04 |
+| yt-dlp | 2026.11.23 | 2026.11.23 |
+| FFmpeg / FFprobe | 9.1 | 7.1.1 |
+| Deno / QuickJS | Deno 2.9.8 | QuickJS 2026-06-04 |
 | PyQt5 / Compose BOM | PyQt5 5.15.11 | Compose 2026.09.00 |
 | Qt runtime | Linux 5.15.19 / Windows 5.15.2 | - |
 | Room / WorkManager | - | 2.8.5 / 2.12.0 |
@@ -285,14 +285,14 @@ PC タグは `v*`、Android は別 workflow の `android-v<versionName>`。公�
 Linux:
 
 ```bash
-packaging/build_release.sh 1.2.1 1.2.1
+packaging/build_release.sh 1.2.2 1.2.2
 ```
 
 Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\windows\build_release.ps1 `
-  -Version 1.2.1 -MsiVersion 1.2.1
+  -Version 1.2.2 -MsiVersion 1.2.2
 ```
 
 Android (JDK 17, Android SDK, Gradle Wrapper):

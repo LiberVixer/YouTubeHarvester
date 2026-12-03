@@ -1,0 +1,17 @@
+{
+  "version": "0.2.3",
+  "sdkVersion": "1.115",
+  "sourceCommit": "267f7ac911d3722b07bfeaaa66f21317d68f7b35",
+  "linux": {
+    "url": "https://github.com/LiberVixer/FoxicMP/releases/download/v0.2.3/FoxicMPQt-0.2.3-linux-x64.tar.gz",
+    "sha256": "a95b22d5dd8d50084444ee76c833759038d035ae0688d6dfda38960df65a706c",
+    "executable": "foxicmp-qt",
+    "executableSha256": "174ddb28ece5d0e1ad33a53623bfa349163884d46365108212cc7c75d129bc9f"
+  },
+  "windows": {
+    "url": "https://github.com/LiberVixer/FoxicMP/releases/download/v0.2.3/FoxicMPClassic-0.2.3-windows-x64.zip",
+    "sha256": "d144ad3eca2120598dd3a4cc0a3da49b7bb540efea716fba13bc7910259bed0c",
+    "executable": "FoxicMP64.exe",
+    "executableSha256": "58877d162c4182e6cf31b405c21e59a39a6a541d5f33caa03f6ffb8170a8d1e7"
+  }
+}

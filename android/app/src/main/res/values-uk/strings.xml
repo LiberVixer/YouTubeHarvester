@@ -293,4 +293,7 @@
     <string name="transfer_failed">Перенесення не вдалося: перевірте пароль, файл і доступ до сховища</string>
     <string name="transfer_archive_error">Відновіть доступ до файлів архіву або оновіть їхню доступність перед експортом</string>
     <string name="transfer_pending">Записи перенесено; перезапустіть застосунок для завершення відновлення налаштувань. Не повторюйте імпорт.</string>
+    <string name="skip_title">Не завантажувати?</string>
+    <string name="skip_later">Пропустити, але завантажити пізніше</string>
+    <string name="skip_archive">Пропустити й позначити як завантажене</string>
 </resources>
