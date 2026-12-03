@@ -60,6 +60,9 @@ class ReleaseVersionTests(unittest.TestCase):
             self.assertNotIn("prerelease: true", text)
             self.assertEqual(text.count("prerelease: false"), 2)
             self.assertEqual(text.count("draft: true"), 2)
+            self.assertLess(text.index("-r requirements-linux-lock.txt -r requirements-test.txt"),
+                            text.index("      - name: Validate scripts"))
+            self.assertIn("-r requirements-windows-lock.txt -r requirements-test.txt", text)
 
 
 if __name__ == "__main__":

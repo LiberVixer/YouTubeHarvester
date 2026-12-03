@@ -24,10 +24,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
       - name: Install package tools
         run: |
           sudo apt-get update
           sudo apt-get install -y dpkg-dev fakeroot python3 python3-pyqt5 python3-psutil
+
+      - name: Install pinned test runtime
+        run: python -m pip install -r requirements-linux-lock.txt -r requirements-test.txt
 
       - name: Validate scripts
         run: |
@@ -101,7 +109,7 @@ jobs:
         run: |
           $env:PYTHONUTF8 = "1"
           $env:QT_QPA_FONTDIR = Join-Path $env:WINDIR "Fonts"
-          python -m pip install -r requirements-test.txt
+          python -m pip install -r requirements-windows-lock.txt -r requirements-test.txt
           python -m py_compile tray_launcher.py yth_common.py yth_updater.py yth_app_updater.py i18n_locales.py scripts/downloader.py scripts/check_channel_sections.py scripts/mark_channel_archived.py scripts/migrate_archive_details.py
           python -m unittest discover -s tests -v
 
