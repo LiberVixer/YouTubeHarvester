@@ -1,19 +1,21 @@
 # YouTube Harvester for Android
 
-## Stable Release 1.2.1
+## Stable Release 1.2.2
 
-The maintainer approved final publication of the four permanently signed R2
-APKs. Download them from [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1)
-or the [Android release](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.1),
-which also retains the complete reviewed runtime sources, original notices and
-exact APK/source reports. Older preparation entries below are historical, not
-the current publication status. Reports retain the actual automated device-test
-coverage; owner approval does not mark unrun tests as passing.
+Four permanently signed APKs are provided in [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2)
+and the [Android release](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.2).
+The [source-coverage delta](legal/SOURCE-REVIEW-1.2.2.md) binds their exact hashes,
+retains the unchanged native/JVM source set and notices, and includes the new
+yt-dlp 2026.11.23 preferred sources. Core Python/FFmpeg versions are unchanged.
+Checks: 154 Python tests (one skip), 149 JVM tests, lint, four signed release
+builds, manifest/certificate/ZIP and applicable 64-bit ELF alignment checks.
+Fresh 1.2.2 LDPlayer/physical-device acceptance is not claimed. Older entries
+below are historical; owner approval does not mark unrun tests as passing.
 
 This directory contains an isolated native Android port. It does not import or modify the
 desktop PyQt launcher, Python downloader, Windows packaging, or Linux packaging.
 
-Current application version: `1.2.1` (version code `120100`). See
+Current application version: `1.2.2` (version code `120200`). See
 [the checkpoint and resume checklist](PROGRESS.md) before continuing the port.
 
 ### Documentation screenshots
@@ -23,7 +25,7 @@ theme. The [screenshot catalog](../docs/screenshots/README.md) documents the 50
 LDPlayer captures, isolated demonstration package, checksums, and repeat-capture
 commands. The installed user/tester applications and their data are untouched.
 
-### 1.2.1: version alignment
+### 1.2.1: version alignment (historical)
 
 All four ABI variants now use `1.2.1` without beta/prerelease suffixes. The top
 bar shows the application version instead of the beta badge. All four private

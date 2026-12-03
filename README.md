@@ -21,7 +21,7 @@ A multilingual downloader for **Linux, Windows, and Android**. Monitor YouTube a
 
 ## Version 1.2.2
 
-2026-12-03. Preparation of **1.2.2** is in progress; the published stable release remains **1.2.1** until the new artifacts are verified. Desktop preview uses **FoxicMP 0.2.3**: Qt on Linux, Classic on Windows. The source now includes playback during downloads, metadata-first preparation, reopening the player, batch queue entry, live statistics and network-recovery handling. Personal settings and existing screenshots are preserved.
+2026-12-03. Release **1.2.2**. Desktop preview uses **FoxicMP 0.2.3**: Qt on Linux, Classic on Windows. The source now includes playback during downloads, metadata-first preparation, reopening the player, batch queue entry, live statistics and network-recovery handling. Personal settings and existing screenshots are preserved.
 
 Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
 TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
@@ -29,7 +29,7 @@ Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.0
 Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
 Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Release 1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2).
 
 ## Desktop Features
 
@@ -106,7 +106,7 @@ Native Kotlin/Jetpack Compose application for **Android 8.0+ (API 26)**. Four AB
 
 ## Android Release Status
 
-The maintainer approved Android 1.2.1 publication. Matching sources, original notices and exact APK hashes are documented in the [final review](android/legal/FINAL-SOURCE-REVIEW-20261005.md). Automated device-test coverage and its limits remain recorded; not every Android device was tested.
+Four 1.2.2 APKs use the existing release signing identity. The [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md) binds their exact hashes: unchanged native/JVM inputs retain the prior substantive source review; updated yt-dlp preferred sources are included and checked. Fresh physical-device/LDPlayer acceptance is not claimed.
 
 Do **not uninstall an existing tester app** to switch certificates. Encrypted migration has been tested in an isolated QA package, but this does not replace acceptance of the final public candidate.
 
@@ -142,19 +142,19 @@ Android 1.2.1, dark theme. Demonstration data.
 
 ## Downloads
 
-Download all variants from [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1). Complete runtime sources are in the [Android release](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.1).
+Download all variants from [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2). Complete runtime sources are in the [Android release](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.2).
 
 | Platform | Files |
 | --- | --- |
-| Linux | `YouTubeHarvester_1.2.1_linux_all.deb`, `YouTubeHarvester_1.2.1_source.tar.gz`, `SHA256SUMS-linux.txt` |
-| Windows x64 | `YouTubeHarvester_1.2.1_windows_setup.exe`, `YouTubeHarvester_1.2.1_windows_x64.msi`, `YouTubeHarvester_1.2.1_windows_portable.zip`, `SHA256SUMS-windows.txt` |
+| Linux | `YouTubeHarvester_1.2.2_linux_amd64.deb`, `YouTubeHarvester_1.2.2_linux_all.deb`, `YouTubeHarvester_1.2.2_source.tar.gz`, `SHA256SUMS-linux.txt` |
+| Windows x64 | `YouTubeHarvester_1.2.2_windows_setup.exe`, `YouTubeHarvester_1.2.2_windows_x64.msi`, `YouTubeHarvester_1.2.2_windows_portable.zip`, `SHA256SUMS-windows.txt` |
 
-Public APKs: `YouTubeHarvester-1.2.1-<ABI>-release.apk` for `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. Sources, original notices, BUILD-INFO, SOURCE-REVIEW and SHA256SUMS accompany the release. Local tester APKs are not substitutes.
+Public APKs: `YouTubeHarvester-1.2.2-<ABI>-release.apk` for `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. Sources, original notices, BUILD-INFO, SOURCE-REVIEW and SHA256SUMS accompany the release. Local tester APKs are not substitutes.
 
 ## Install on Linux
 
 ```bash
-sudo apt install ./YouTubeHarvester_1.2.1_linux_all.deb
+sudo apt install ./YouTubeHarvester_1.2.2_linux_all.deb
 ```
 
 Start it from the application menu or run:
@@ -286,7 +286,7 @@ These are the project's reviewed pins, not a claim that every installed copy use
 | PyInstaller / AGP / Gradle | PyInstaller 6.22.3 | AGP 9.4.1 / Gradle 9.8.0 |
 | Kotlin Compose compiler / KSP | - | 2.4.20 / 2.3.12 |
 
-Android retains the upstream Python 3.12.11, OpenSSL 3.5.2, and FFmpeg 7.1.1 runtime; compatible rebuilds and corresponding-source review remain pending. QuickJS 2026-06-04 and WebP/SharpYUV 1.6.0 were rebuilt for all four ABIs with 16 KB alignment. Static alignment checks do not replace testing on a 16 KB device.
+Android retains the reviewed controlled Python 3.12.11, OpenSSL 3.5.2, FFmpeg 7.1.1, QuickJS 2026-06-04 and WebP/SharpYUV 1.6.0 runtime. Matching preferred sources and original notices are retained; see the [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md). Static 64-bit alignment checks do not replace testing on a 16 KB device.
 
 [Component update record](docs/component-update-20261003.md) · [Native rebuild instructions](android/native/README.md).
 
@@ -319,9 +319,9 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
 ## Verification and Limits
 
-Latest local checks: **89 desktop Python tests**, **39 Android Python tests**, **149 Android JVM tests**, and successful capture of 50 Android screenshots. The version-alignment pass also completed **80 Windows tests** (two POSIX-only skips) and **36 selected LDPlayer device tests** on Android 14/API 34 x86_64.
+1.2.2 checks: **266 desktop Python tests** (Linux: 12 skips; Windows: 32), **154 Android Python tests** (one skip), **149 JVM tests**, lint and four signed APKs. Linux Qt: growing H.264/AAC playback, buffering/resume, reopen, final subtitles/chapters/cover. Windows Classic: CLI and visibility-fix tests passed; the clean GUI retest was deferred by the user. Windows Qt was not launched.
 
-Desktop tools and a real local H.264/AAC download/remux were verified. Four Android APKs passed manifest/certificate/ZIP checks and applicable 64-bit native alignment checks. ARM execution, all-device background behavior, and installation/uninstallation of the new Windows installers are not established by these passes. Fresh documentation is not a rebuild or publication of installed copies.
+See the [1.2.2 verification scope and limits](docs/releases/1.2.2.md). Historical 1.2.1 device checks and screenshots are not fresh 1.2.2 acceptance.
 
 [Android test plan](android/TEST-PLAN.ru.md).
 

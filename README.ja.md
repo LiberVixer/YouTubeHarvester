@@ -21,7 +21,7 @@
 
 ## バージョン 1.2.2
 
-2026-12-03. **1.2.2** を準備中です。新しい配布物の検証が完了するまで、公開済み安定版は **1.2.1** です。プレビューは **FoxicMP 0.2.3** を使用し、Linux は Qt、Windows は Classic のみを検証します。ダウンロード中の再生、メタデータ優先、再オープン、リスト追加、動的統計、ネットワーク復旧待ちを含みます。設定と既存の画像は保持します。
+2026-12-03. バージョン **1.2.2**。 プレビューは **FoxicMP 0.2.3** を使用し、Linux は Qt、Windows は Classic のみを検証します。ダウンロード中の再生、メタデータ優先、再オープン、リスト追加、動的統計、ネットワーク復旧待ちを含みます。設定と既存の画像は保持します。
 
 Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
 TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
@@ -29,7 +29,7 @@ Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.0
 Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
 Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Release 1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2).
 
 ## デスクトップの機能
 
@@ -94,7 +94,7 @@ PC で停止しても次の実行を妨げません。安全な一時ファイ�
 
 ## Android の公開状況
 
-所有者が Android 1.2.1 の公開を承認しました。対応ソース、元の通知と APK ハッシュは[最終レビュー](android/legal/FINAL-SOURCE-REVIEW-20261005.md)に記録されています。自動テストの範囲と制限は記録に残しており、全 Android 端末の検証は行っていません。
+Four 1.2.2 APKs use the existing release signing identity. The [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md) binds their exact hashes: unchanged native/JVM inputs retain the prior substantive source review; updated yt-dlp preferred sources are included and checked. Fresh physical-device/LDPlayer acceptance is not claimed.
 
 **証明書変更のためテストアプリを削除しないでください。** 暗号化移行は隔離 QA パッケージで検証済みですが、最終公開候補の受け入れの代わりにはなりません。
 
@@ -130,19 +130,19 @@ Android 1.2.1、ダークテーマ。デモ用データ。
 
 ## ダウンロード
 
-全形式は [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1) にあります。完全な runtime ソースは [Android リリース](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.1)にあります。
+全形式は [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2) にあります。完全な runtime ソースは [Android リリース](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.2)にあります。
 
 | 環境 | ファイル |
 | --- | --- |
-| Linux | `YouTubeHarvester_1.2.1_linux_all.deb`, `YouTubeHarvester_1.2.1_source.tar.gz`, `SHA256SUMS-linux.txt` |
-| Windows x64 | `YouTubeHarvester_1.2.1_windows_setup.exe`, `YouTubeHarvester_1.2.1_windows_x64.msi`, `YouTubeHarvester_1.2.1_windows_portable.zip`, `SHA256SUMS-windows.txt` |
+| Linux | `YouTubeHarvester_1.2.2_linux_amd64.deb`, `YouTubeHarvester_1.2.2_linux_all.deb`, `YouTubeHarvester_1.2.2_source.tar.gz`, `SHA256SUMS-linux.txt` |
+| Windows x64 | `YouTubeHarvester_1.2.2_windows_setup.exe`, `YouTubeHarvester_1.2.2_windows_x64.msi`, `YouTubeHarvester_1.2.2_windows_portable.zip`, `SHA256SUMS-windows.txt` |
 
-公開 APK：`YouTubeHarvester-1.2.1-<ABI>-release.apk`。ABI は `arm64-v8a`、`armeabi-v7a`、`x86`、`x86_64`。ソース、元の通知、BUILD-INFO、SOURCE-REVIEW、SHA256SUMS を提供します。ローカルテスト APK は公開ファイルの代わりにはなりません。
+公開 APK：`YouTubeHarvester-1.2.2-<ABI>-release.apk`。ABI は `arm64-v8a`、`armeabi-v7a`、`x86`、`x86_64`。ソース、元の通知、BUILD-INFO、SOURCE-REVIEW、SHA256SUMS を提供します。ローカルテスト APK は公開ファイルの代わりにはなりません。
 
 ## Linux へのインストール
 
 ```bash
-sudo apt install ./YouTubeHarvester_1.2.1_linux_all.deb
+sudo apt install ./YouTubeHarvester_1.2.2_linux_all.deb
 ```
 
 アプリケーションメニューから起動するか、次を実行します。
@@ -274,7 +274,7 @@ PROXY_URL=127.0.0.1:9050
 | PyInstaller / AGP / Gradle | PyInstaller 6.22.3 | AGP 9.4.1 / Gradle 9.8.0 |
 | Kotlin Compose compiler / KSP | - | 2.4.20 / 2.3.12 |
 
-Android は上流 Python 3.12.11、OpenSSL 3.5.2、FFmpeg 7.1.1 を保持し、互換再ビルド・対応ソース審査は未完了です。QuickJS 2026-06-04 と WebP/SharpYUV 1.6.0 は四 ABI、16 KB 配置で再構築しました。静的検査は 16 KB 実機の代わりになりません。
+Android retains the reviewed controlled Python 3.12.11, OpenSSL 3.5.2, FFmpeg 7.1.1, QuickJS 2026-06-04 and WebP/SharpYUV 1.6.0 runtime. Matching preferred sources and original notices are retained; see the [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md). Static 64-bit alignment checks do not replace testing on a 16 KB device.
 
 [コンポーネント更新記録](docs/component-update-20261003.md) · [ネイティブ再構築手順](android/native/README.md).
 
@@ -307,7 +307,7 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
 ## 検証と制限
 
-最新ローカル検査：**PC Python 89 件**、**Android Python 39 件**、**Android JVM 149 件**、Android 50 画面の撮影成功。版統一時には **Windows 80 件**（POSIX 二件省略）と **選択 LDPlayer 36 件**、Android 14/API 34 x86_64、も通過しました。
+1.2.2 checks: **266 desktop Python tests** (Linux: 12 skips; Windows: 32), **154 Android Python tests** (one skip), **149 JVM tests**, lint and four signed APKs. Linux Qt: growing H.264/AAC playback, buffering/resume, reopen, final subtitles/chapters/cover. Windows Classic: CLI and visibility-fix tests passed; the clean GUI retest was deferred by the user. Windows Qt was not launched.
 
 PC ツールと実際のローカル H.264/AAC ダウンロード/remux を確認。四 APK のマニフェスト/証明書/ZIP、対象 64 ビット配置検査も通過。ただし ARM、全機種のバックグラウンド、新 Windows インストーラーの導入/削除は証明していません。文書更新は既存コピーの再ビルドや公開ではありません。
 

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "version": "1.2.2",
+  "versionCode": 120200,
+  "reviewedApplicationCommit": "26965d77f231df5536be41c2e55c1d5d4799e90b",
+  "compiledAndroidTree": "6d750c7ad78c146021affe6c6fceedd1e66da876",
+  "sourceArchiveSha256": "c6b90687e95251082a1a261053aa4ba2bfcb302edd2099261c45868877cf907f",
+  "sourceArchiveBytes": 1745961172,
+  "apkSha256": {
+    "arm64-v8a": "5d5f9e3a191ebc0d50cb3f2050cf0a2e6c68f9bf4c9ac6b9746b13bc10145fca",
+    "armeabi-v7a": "79c94f53507dd8d76c2fcee0eef7534a0203c20f34bfd6ce724078952ff79a4e",
+    "x86": "52269b1abac2c1cb53c54bad951295ffd7ebdf426a745d3ee834617a9b92c045",
+    "x86_64": "4b214ee135287847aada7e36a84d679b428130103687224a88e47e8cdebf3044"
+  },
+  "completeCorrespondingSourcesVerified": true,
+  "remaining": [],
+  "scope": "Exact signed 1.2.2 APK source-coverage delta: current application archive plus retained, unchanged native/JVM producer inputs and notices; not a new whole-upstream rebuild or device acceptance",
+  "inheritedDecision": "android/legal/SOURCE-REVIEW-1.2.1.json",
+  "previousCombinedReviewSha256": "1ecbb6ac41038a67c2a01fe936740b4f842c707579c9eeaf185392a42b9e9481",
+  "sourceSet": [
+    "YouTubeHarvester-1.2.2-android-source.tar.gz: authoritative current application/build sources, source locks, validator and original yt-dlp 2026.11.23 source distribution",
+    "YouTubeHarvester-1.2.2-runtime-sources.tar.gz: byte-identical retained native/JVM preferred sources, producer/build inputs, assembly sources, review evidence and original notices; its historical application/yt-dlp appendices are superseded by the current application archive",
+    "THIRD-PARTY-NOTICES-android.zip, NOTICE-android.txt and LICENSE-android.txt"
+  ],
+  "checks": {
+    "unchangedRuntimeProducerArtifacts": 132,
+    "controlledNativePayloadsMatchedAcrossFourApks": 24,
+    "newPreferredYtDlpPythonFilesMatched": 1041,
+    "unchangedEjsAuxiliaryFilesMatched": 6,
+    "ytDlpVersion": "2026.11.23",
+    "ytDlpPreferredSourceSha256": "8f757547e94c723415fd82bb5da857d8e1b24be2e34218890dfaac134907723e",
+    "allApksMatchApprovedSigningCertificate": true,
+    "allBundledYtDlpFilesMatchReviewedRawResource": true
+  },
+  "limitations": [
+    "This delta review reuses the substantive 1.2.1 preferred-source/notice closure only for producer inputs whose identities and binary hashes were rechecked unchanged. Hash checks alone are not a fresh substantive source review.",
+    "The current application/build sources supersede historical application snapshots in the shared archive. Release documentation may be committed after compilation; the reviewed compilation commit and exact APK hashes remain explicit.",
+    "The 1.2.1 engineering limitations remain applicable, including non-attested AndroidX producing commits, general-purpose toolchain/network requirements and no whole-upstream byte reproducibility claim.",
+    "The new source distribution was checked against every preferred Python file, not just its download hash. EJS distribution files and their retained preferred inputs are unchanged.",
+    "This is an engineering source-coverage decision, not a patent warranty or general legal certification."
+  ],
+  "deviceAcceptanceComplete": false,
+  "deferredDeviceChecks": [
+    "Fresh 1.2.2 LDPlayer acceptance",
+    "Physical ARM devices",
+    "API 26/35 devices",
+    "16 KB device",
+    "Full beta migration",
+    "TalkBack"
+  ],
+  "publicationAuthorizedByThisReport": false
+}

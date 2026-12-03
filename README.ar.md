@@ -23,7 +23,7 @@
 
 ## الإصدار 1.2.2
 
-2026-12-03. يجري إعداد **1.2.2**؛ وتبقى **1.2.1** النسخة المستقرة المنشورة حتى التحقق من الملفات الجديدة. تستخدم المعاينة **FoxicMP 0.2.3**: Qt على Linux وClassic على Windows. تشمل المصادر التشغيل أثناء التنزيل وأولوية البيانات الوصفية وإعادة الفتح وإضافة قائمة للطابور والإحصاءات الحية وانتظار عودة الشبكة. تبقى الإعدادات ولقطات الشاشة محفوظة.
+2026-12-03. الإصدار **1.2.2**. تستخدم المعاينة **FoxicMP 0.2.3**: Qt على Linux وClassic على Windows. تشمل المصادر التشغيل أثناء التنزيل وأولوية البيانات الوصفية وإعادة الفتح وإضافة قائمة للطابور والإحصاءات الحية وانتظار عودة الشبكة. تبقى الإعدادات ولقطات الشاشة محفوظة.
 
 Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
 TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
@@ -31,7 +31,7 @@ Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.0
 Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
 Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Release 1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2).
 
 ## ميزات نسخة الحاسوب
 
@@ -94,7 +94,7 @@ Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
 ## حالة إصدار Android
 
-وافق مالك المشروع على Android 1.2.1. المصادر المطابقة والإشعارات الأصلية وبصمات APK موثقة في [المراجعة النهائية](android/legal/FINAL-SOURCE-REVIEW-20261005.md). يحتفظ التقرير بنطاق الاختبارات الآلية وحدودها؛ لم يتم اختبار كل جهاز Android.
+Four 1.2.2 APKs use the existing release signing identity. The [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md) binds their exact hashes: unchanged native/JVM inputs retain the prior substantive source review; updated yt-dlp preferred sources are included and checked. Fresh physical-device/LDPlayer acceptance is not claimed.
 
 **لا تزل تطبيق الاختبار لتغيير الشهادة.** جُرب النقل المشفر في حزمة QA معزولة، وليس بديلًا عن قبول المرشح العام النهائي.
 
@@ -130,19 +130,19 @@ Android 1.2.1، السمة الداكنة. بيانات توضيحية.
 
 ## التنزيلات
 
-جميع الصيغ في [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1). المصادر الكاملة لـ runtime في [إصدار Android](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.1).
+جميع الصيغ في [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2). المصادر الكاملة لـ runtime في [إصدار Android](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.2).
 
 | المنصة | الملفات |
 | --- | --- |
-| Linux | `YouTubeHarvester_1.2.1_linux_all.deb`, `YouTubeHarvester_1.2.1_source.tar.gz`, `SHA256SUMS-linux.txt` |
-| Windows x64 | `YouTubeHarvester_1.2.1_windows_setup.exe`, `YouTubeHarvester_1.2.1_windows_x64.msi`, `YouTubeHarvester_1.2.1_windows_portable.zip`, `SHA256SUMS-windows.txt` |
+| Linux | `YouTubeHarvester_1.2.2_linux_amd64.deb`, `YouTubeHarvester_1.2.2_linux_all.deb`, `YouTubeHarvester_1.2.2_source.tar.gz`, `SHA256SUMS-linux.txt` |
+| Windows x64 | `YouTubeHarvester_1.2.2_windows_setup.exe`, `YouTubeHarvester_1.2.2_windows_x64.msi`, `YouTubeHarvester_1.2.2_windows_portable.zip`, `SHA256SUMS-windows.txt` |
 
-APK العامة: `YouTubeHarvester-1.2.1-<ABI>-release.apk` لـ `arm64-v8a` و`armeabi-v7a` و`x86` و`x86_64`. تتوفر المصادر والإشعارات الأصلية وBUILD-INFO وSOURCE-REVIEW وSHA256SUMS. APK الاختبار المحلية لا تحل محل ملفات الإصدار.
+APK العامة: `YouTubeHarvester-1.2.2-<ABI>-release.apk` لـ `arm64-v8a` و`armeabi-v7a` و`x86` و`x86_64`. تتوفر المصادر والإشعارات الأصلية وBUILD-INFO وSOURCE-REVIEW وSHA256SUMS. APK الاختبار المحلية لا تحل محل ملفات الإصدار.
 
 ## التثبيت على Linux
 
 ```bash
-sudo apt install ./YouTubeHarvester_1.2.1_linux_all.deb
+sudo apt install ./YouTubeHarvester_1.2.2_linux_all.deb
 yt-harvester
 ```
 
@@ -246,7 +246,7 @@ PROXY_URL=127.0.0.1:9050
 | PyInstaller / AGP / Gradle | PyInstaller 6.22.3 | AGP 9.4.1 / Gradle 9.8.0 |
 | Kotlin Compose compiler / KSP | - | 2.4.20 / 2.3.12 |
 
-Android يحتفظ بـ Python 3.12.11 وOpenSSL 3.5.2 وFFmpeg 7.1.1 upstream؛ إعادة بناء متوافقة ومراجعة مصادر مطابقة ما زالتا مطلوبتين. QuickJS 2026-06-04 وWebP/SharpYUV 1.6.0 أعيد بناؤهما لأربعة ABI بمحاذاة 16 KB. التحقق الساكن لا يغني عن جهاز 16 KB.
+Android retains the reviewed controlled Python 3.12.11, OpenSSL 3.5.2, FFmpeg 7.1.1, QuickJS 2026-06-04 and WebP/SharpYUV 1.6.0 runtime. Matching preferred sources and original notices are retained; see the [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md). Static 64-bit alignment checks do not replace testing on a 16 KB device.
 
 [سجل تحديث المكونات](docs/component-update-20261003.md) · [إعادة بناء المكونات الأصلية](android/native/README.md).
 
@@ -279,7 +279,7 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
 ## التحقق والحدود
 
-أحدث الاختبارات المحلية: **89 Python للحاسوب** و**39 Python لـ Android** و**149 JVM لـ Android**، وتصوير 50 شاشة Android بنجاح. توحيد النسخة مر أيضًا بـ **80 اختبار Windows** (تخطي اثنين POSIX) و**36 اختبار LDPlayer مختارًا**، Android 14/API 34 x86_64.
+1.2.2 checks: **266 desktop Python tests** (Linux: 12 skips; Windows: 32), **154 Android Python tests** (one skip), **149 JVM tests**, lint and four signed APKs. Linux Qt: growing H.264/AAC playback, buffering/resume, reopen, final subtitles/chapters/cover. Windows Classic: CLI and visibility-fix tests passed; the clean GUI retest was deferred by the user. Windows Qt was not launched.
 
 تحققت أدوات الحاسوب وتنزيل/remux محلي حقيقي H.264/AAC. أربعة APK اجتازت بيان/شهادة/ZIP ومحاذاة 64 بت المطبقة. لا تثبت هذه الجولات تشغيل ARM أو الخلفية على كل جهاز أو تثبيت/إزالة مثبتات Windows الجديدة. تحديث الوثائق لا يعيد بناء النسخ المثبتة أو ينشرها.
 

@@ -21,7 +21,7 @@
 
 ## 1.2.2 版本
 
-2026-12-03. **1.2.2** 正在准备中；新文件验证完成前，已发布的稳定版仍为 **1.2.1**。预览使用 **FoxicMP 0.2.3**：Linux 使用 Qt，Windows 使用 Classic。源码包含边下载边播放、元数据优先、重新打开播放器、批量添加队列、动态统计和等待网络恢复。保留用户设置及原有截图。
+2026-12-03. **1.2.2** 版本。 预览使用 **FoxicMP 0.2.3**：Linux 使用 Qt，Windows 使用 Classic。源码包含边下载边播放、元数据优先、重新打开播放器、批量添加队列、动态统计和等待网络恢复。保留用户设置及原有截图。
 
 Android: `versionCode 120200`; internal `-debug` builds are not public release APKs.
 TalkBack and device-specific accessibility behavior have not been retested for 1.2.2.
@@ -29,7 +29,7 @@ Linux Qt bundle: `YouTubeHarvester_1.2.2_linux_amd64.deb` (Mint 22 / Ubuntu 24.0
 Generic Linux: `YouTubeHarvester_1.2.2_linux_all.deb` (external player/tools).
 Windows x64: setup EXE, MSI and portable ZIP. Android: four ABI APKs.
 
-[1.2.2 status and components](docs/releases/1.2.2.md) · [Published 1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
+[1.2.2 status and components](docs/releases/1.2.2.md) · [Release 1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2).
 
 ## 桌面功能
 
@@ -90,7 +90,7 @@ Rutube 直播扫描和付费检测已禁用。YouTube 付费检测只报告可�
 
 ## Android 发布状态
 
-所有者已批准 Android 1.2.1 发布。对应源码、原始许可证声明和 APK 哈希记录在[最终审查](android/legal/FINAL-SOURCE-REVIEW-20261005.md)中。自动设备测试的范围与限制仍保留在报告中；并未测试所有 Android 设备。
+Four 1.2.2 APKs use the existing release signing identity. The [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md) binds their exact hashes: unchanged native/JVM inputs retain the prior substantive source review; updated yt-dlp preferred sources are included and checked. Fresh physical-device/LDPlayer acceptance is not claimed.
 
 **不要为更换证书卸载测试应用。** 加密迁移已在隔离 QA 包测试，不能代替最终公开候选包验收。
 
@@ -126,19 +126,19 @@ Android 1.2.1，深色主题。演示数据。
 
 ## 下载文件
 
-所有格式见 [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1)。完整 runtime 源码见 [Android 发布页](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.1)。
+所有格式见 [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2)。完整 runtime 源码见 [Android 发布页](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.2)。
 
 | 平台 | 文件 |
 | --- | --- |
-| Linux | `YouTubeHarvester_1.2.1_linux_all.deb`, `YouTubeHarvester_1.2.1_source.tar.gz`, `SHA256SUMS-linux.txt` |
-| Windows x64 | `YouTubeHarvester_1.2.1_windows_setup.exe`, `YouTubeHarvester_1.2.1_windows_x64.msi`, `YouTubeHarvester_1.2.1_windows_portable.zip`, `SHA256SUMS-windows.txt` |
+| Linux | `YouTubeHarvester_1.2.2_linux_amd64.deb`, `YouTubeHarvester_1.2.2_linux_all.deb`, `YouTubeHarvester_1.2.2_source.tar.gz`, `SHA256SUMS-linux.txt` |
+| Windows x64 | `YouTubeHarvester_1.2.2_windows_setup.exe`, `YouTubeHarvester_1.2.2_windows_x64.msi`, `YouTubeHarvester_1.2.2_windows_portable.zip`, `SHA256SUMS-windows.txt` |
 
-公开 APK：`YouTubeHarvester-1.2.1-<ABI>-release.apk`，支持 `arm64-v8a`、`armeabi-v7a`、`x86`、`x86_64`。同时提供源码、原始许可证声明、BUILD-INFO、SOURCE-REVIEW 和 SHA256SUMS。本地测试 APK 不能替代发布文件。
+公开 APK：`YouTubeHarvester-1.2.2-<ABI>-release.apk`，支持 `arm64-v8a`、`armeabi-v7a`、`x86`、`x86_64`。同时提供源码、原始许可证声明、BUILD-INFO、SOURCE-REVIEW 和 SHA256SUMS。本地测试 APK 不能替代发布文件。
 
 ## Linux 安装
 
 ```bash
-sudo apt install ./YouTubeHarvester_1.2.1_linux_all.deb
+sudo apt install ./YouTubeHarvester_1.2.2_linux_all.deb
 yt-harvester
 ```
 
@@ -241,7 +241,7 @@ PROXY_URL=127.0.0.1:9050
 | PyInstaller / AGP / Gradle | PyInstaller 6.22.3 | AGP 9.4.1 / Gradle 9.8.0 |
 | Kotlin Compose compiler / KSP | - | 2.4.20 / 2.3.12 |
 
-Android 保留上游 Python 3.12.11、OpenSSL 3.5.2、FFmpeg 7.1.1；兼容重建及对应源码审查仍待完成。QuickJS 2026-06-04、WebP/SharpYUV 1.6.0 已为四个 ABI 重建并采用 16 KB 对齐。静态检查不能代替 16 KB 设备测试。
+Android retains the reviewed controlled Python 3.12.11, OpenSSL 3.5.2, FFmpeg 7.1.1, QuickJS 2026-06-04 and WebP/SharpYUV 1.6.0 runtime. Matching preferred sources and original notices are retained; see the [1.2.2 source delta](android/legal/SOURCE-REVIEW-1.2.2.md). Static 64-bit alignment checks do not replace testing on a 16 KB device.
 
 [组件更新记录](docs/component-update-20261003.md) · [原生组件重建说明](android/native/README.md).
 
@@ -274,7 +274,7 @@ python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
 ## 验证与限制
 
-最近本地检查：**89 项桌面 Python**、**39 项 Android Python**、**149 项 Android JVM** 测试，以及 50 张 Android 截图成功捕获。版本统一时还通过 **80 项 Windows 测试**（跳过两项 POSIX）及 **36 项精选 LDPlayer 测试**，Android 14/API 34 x86_64。
+1.2.2 checks: **266 desktop Python tests** (Linux: 12 skips; Windows: 32), **154 Android Python tests** (one skip), **149 JVM tests**, lint and four signed APKs. Linux Qt: growing H.264/AAC playback, buffering/resume, reopen, final subtitles/chapters/cover. Windows Classic: CLI and visibility-fix tests passed; the clean GUI retest was deferred by the user. Windows Qt was not launched.
 
 桌面工具及真实本地 H.264/AAC 下载/remux 已验证。四种 APK 通过清单/证书/ZIP 及适用 64 位原生对齐检查。这不证明 ARM、所有设备后台行为或新 Windows 安装器的安装/卸载。文档更新不等于重新构建或发布已安装副本。
 

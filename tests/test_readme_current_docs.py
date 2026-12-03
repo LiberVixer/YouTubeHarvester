@@ -34,9 +34,9 @@ class CurrentReadmeTests(unittest.TestCase):
             "SHA-256", "2026-12-03", "2026.11.23", "9.1", "2.9.8",
             "android/RELEASE-READINESS.ru.md", "android/DATA-TRANSFER.ru.md",
             "android/legal/README.md", "docs/screenshots/README.md",
-            "YouTubeHarvester_1.2.1_linux_all.deb",
-            "YouTubeHarvester_1.2.1_windows_x64.msi",
-            "YouTubeHarvester-1.2.1-<ABI>-release.apk", "cp -n .env.example .env",
+            "YouTubeHarvester_1.2.2_linux_all.deb",
+            "YouTubeHarvester_1.2.2_windows_x64.msi",
+            "YouTubeHarvester-1.2.2-<ABI>-release.apk", "cp -n .env.example .env",
             "FoxicMP 0.2.3", "docs/releases/1.2.2.md",
             "YouTubeHarvester_1.2.2_linux_amd64.deb",
         )
