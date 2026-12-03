@@ -21,6 +21,7 @@ class DownloadBootNotificationTest {
         assumeTrue(manager.areNotificationsEnabled())
         try {
             DownloadBootNotification.show(context)
+            awaitNotificationState { manager.activeNotifications.any { it.id == 25002 } }
             val notification = manager.activeNotifications.single { it.id == 25002 }.notification
             val action = notification.actions.single()
             val expected = PendingIntent.getForegroundService(context, 25002,
@@ -34,7 +35,16 @@ class DownloadBootNotificationTest {
             assertEquals(LocaleController.wrap(context).getString(R.string.download_recovery_title),
                 notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
             DownloadBootNotification.clear(context)
+            awaitNotificationState { manager.activeNotifications.none { it.id == 25002 } }
             assertFalse(manager.activeNotifications.any { it.id == 25002 })
         } finally { DownloadBootNotification.clear(context) }
+    }
+
+    private fun awaitNotificationState(condition: () -> Boolean) {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 5000
+        while (!condition() && android.os.SystemClock.elapsedRealtime() < deadline) {
+            Thread.sleep(20)
+        }
+        assertTrue("Notification state did not settle", condition())
     }
 }

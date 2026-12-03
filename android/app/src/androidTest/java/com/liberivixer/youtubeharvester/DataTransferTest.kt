@@ -33,6 +33,7 @@ class DataTransferTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val password get() = "QA-only-migration-passphrase".toCharArray()
 
+    @RequiresExternalFixture
     @Test fun crossIdentityTransferUsesDestinationKeystore() = runBlocking {
         val phase = InstrumentationRegistry.getArguments().getString("crossIdentityPhase")
         assumeTrue("Opt-in cross-UID fixture", phase in setOf("source", "target"))

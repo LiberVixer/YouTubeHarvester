@@ -19,6 +19,7 @@ import java.io.File
 import java.util.UUID
 
 class ArchiveRelinkTest {
+    @RequiresExternalFixture
     @Test fun encryptedTransferRelinksOnlyDigestMatchingFileInSelectedSafTree() = runBlocking {
         val rawTree = InstrumentationRegistry.getArguments().getString("copySafQaTree")
         assumeNotNull(rawTree)

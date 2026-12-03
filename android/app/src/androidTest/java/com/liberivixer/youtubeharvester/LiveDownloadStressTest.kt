@@ -38,6 +38,7 @@ class LiveDownloadStressTest {
     private val jobs = mutableListOf<String>()
     private val evidence = File(context.getExternalFilesDir(null), "live-stress.txt")
 
+    @RequiresExternalFixture
     @Test fun optedInLiveScenarios() = runBlocking {
         val mode = InstrumentationRegistry.getArguments().getString("liveStress")
         assumeTrue("Live downloads require explicit liveStress opt-in", mode != null)

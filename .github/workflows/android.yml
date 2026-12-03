@@ -69,7 +69,9 @@ jobs:
           arch: x86_64
           disable-animations: true
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest --no-daemon
+          # Three opt-in tests require SAF/cross-UID fixtures or live network inputs.
+          # They remain available to explicit fixture-equipped device runs.
+          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.liberivixer.youtubeharvester.RequiresExternalFixture --no-daemon
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
