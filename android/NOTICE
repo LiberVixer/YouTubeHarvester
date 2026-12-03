@@ -8,8 +8,10 @@ Third-party components retain their respective copyrights and licenses.
 Runtime:
 - youtubedl-android library/common/ffmpeg 0.18.1: GPL-3.0.
   https://github.com/yausername/youtubedl-android/tree/0.18.1
-- yt-dlp 2026.08.19: Unlicense; pinned in runtime.properties and reported in Diagnostics.
-  https://github.com/yt-dlp/yt-dlp/releases/tag/2026.08.19
+- yt-dlp 2026.11.23: Unlicense; pinned in runtime.properties and reported in Diagnostics.
+  The original preferred-source archive is retained in native/yt-dlp-2026.11.23.tar.gz.
+  Its lock and the bundled Python source correspondence are checked before building.
+  https://github.com/yt-dlp/yt-dlp/releases/tag/2026.11.23
 - yt-dlp-ejs 0.8.0: Unlicense, with bundled astring 1.9.0 (MIT) and
   meriyah 6.1.4 (ISC). Preserve their source archives and license notices,
   not only the minified JavaScript files embedded in the yt-dlp zipapp.

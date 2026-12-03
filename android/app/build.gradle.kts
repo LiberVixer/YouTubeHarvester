@@ -175,7 +175,15 @@ val verifyBundledRuntime = tasks.register("verifyBundledRuntime") {
         check(digest == ytDlp.getProperty("sha256")) { "Bundled yt-dlp SHA-256 mismatch" }
     }
 }
-tasks.named("preBuild").configure { dependsOn(verifyBundledRuntime) }
+val verifyBundledSources = tasks.register<Exec>("verifyBundledSources") {
+    inputs.file(bundledYtDlp)
+    inputs.file(rootProject.file("runtime.properties"))
+    inputs.file(rootProject.file("native/yt-dlp-source-lock.json"))
+    inputs.files(rootProject.fileTree("native") { include("yt-dlp-*.tar.gz") })
+    inputs.file(rootProject.file("scripts/verify_ytdlp_source.py"))
+    commandLine("python3", rootProject.file("scripts/verify_ytdlp_source.py"))
+}
+tasks.named("preBuild").configure { dependsOn(verifyBundledRuntime, verifyBundledSources) }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")

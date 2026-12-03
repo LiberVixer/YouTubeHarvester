@@ -93,7 +93,7 @@ device/signing/source/license requirements.
 
 ### dev31: security hardening
 
-- yt-dlp 2026.08.19 is pinned in the APK; its SHA-256 is checked at build time
+- yt-dlp 2026.11.23 is pinned in the APK; its SHA-256 is checked at build time
   and before runtime initialization. A previously downloaded or damaged engine
   is replaced atomically with the verified bundle before execution. Standalone
   engine updates and network calls under the initialization lock are removed.
