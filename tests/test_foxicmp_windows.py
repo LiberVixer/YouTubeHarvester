@@ -269,7 +269,7 @@ class WindowsSecurityTests(unittest.TestCase):
             root = private_root(Path(temporary) / "foxicmp-sessions")
             self.assertEqual(require_private(root), root)
             session = WriterSession(root / ("a" * 32), ["v.mp4", "a.m4a"], [10, 10], 10000000)
-            self.assertEqual(checked_session(session.path, temporary), session.path)
+            self.assertEqual(checked_session(session.path, temporary), session.path.resolve())
             self.assertTrue(process_alive(os.getpid()))
             self.assertTrue(process_alive(os.getpid()))
 

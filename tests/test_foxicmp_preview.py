@@ -250,7 +250,7 @@ class PreviewTests(unittest.TestCase):
             executable = self.temp / ("FoxicMPq.exe" if os.name == "nt" else "foxicmp-qt")
             executable.write_text("#!/bin/sh\nexit 0\n")
             executable.chmod(0o700)
-            self.assertEqual(bundled_player(self.temp), executable)
+            self.assertEqual(bundled_player(self.temp), executable.resolve())
 
     @unittest.skipIf(os.name == "nt", "POSIX modes; Windows ACLs have separate checks")
     def test_shared_folder_uses_private_local_cache_without_weakening_paths(self):
