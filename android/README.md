@@ -1,6 +1,11 @@
 # YouTube Harvester for Android
 
-## Stable Release 1.2.2
+## Release Candidate 1.2.2
+
+Publication is pending verification of the Android 8–9 Downloads permission
+fix and renewed signing. The original signed R1 source decision covers only
+its recorded hashes, not the corrected unsigned candidates. Public stable
+release: [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.1).
 
 Four permanently signed APKs are provided in [1.2.2](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.2)
 and the [Android release](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/android-v1.2.2).

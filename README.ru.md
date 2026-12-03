@@ -1,5 +1,7 @@
 # YouTube Harvester 1.2.2
 
+> Кандидат 1.2.2: файлы релиза пока в черновиках. Проверяется исправление доступа к Downloads в Android 8–9; исправленные APK ожидают повторной подписи. Опубликованная стабильная версия: [1.2.1](https://github.com/LiberVixer/YouTubeHarvester/releases/tag/v1.2.1).
+
 <p align="center">
   <img src="assets/yt-harvester.png" alt="Логотип YouTube Harvester" width="128">
 </p>
