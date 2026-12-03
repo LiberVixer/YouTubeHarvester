@@ -21,6 +21,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - name: Install Android SDK
         run: bash .github/scripts/install_android_sdk.sh 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Restore pinned controlled runtime payload
@@ -53,6 +54,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - name: Enable KVM
         run: |
           sudo chmod 666 /dev/kvm
@@ -94,6 +96,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - name: Restore release key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

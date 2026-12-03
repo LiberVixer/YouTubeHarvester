@@ -108,11 +108,26 @@ class AndroidIntegrationTest {
         if (Build.VERSION.SDK_INT > 28) return
         @Suppress("DEPRECATION")
         val directory = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "YTH")
+        val operations = context.getSystemService(android.app.AppOpsManager::class.java)
+        val uid = android.os.Process.myUid()
+        val permissionState = listOf(android.Manifest.permission.READ_EXTERNAL_STORAGE,
+            android.Manifest.permission.WRITE_EXTERNAL_STORAGE).associateWith {
+            androidx.core.content.ContextCompat.checkSelfPermission(context, it)
+        }
+        val operationState = listOf(android.app.AppOpsManager.OPSTR_READ_EXTERNAL_STORAGE,
+            android.app.AppOpsManager.OPSTR_WRITE_EXTERNAL_STORAGE).associateWith {
+            operations.checkOpNoThrow(it, uid, context.packageName)
+        }
+        val root = android.os.Environment.getExternalStorageDirectory()
+        val diagnostics = "uid=$uid permissions=$permissionState appOps=$operationState " +
+            "root=$root read=${root.canRead()} write=${root.canWrite()} " +
+            "parent=${directory.parentFile?.exists()} directory=${directory.exists()}"
+        android.util.Log.i("LegacyStorageProbe", diagnostics)
         val deadline = android.os.SystemClock.elapsedRealtime() + 5000
         while (!directory.isDirectory && android.os.SystemClock.elapsedRealtime() < deadline) {
             if (!directory.mkdirs()) Thread.sleep(50)
         }
-        assertTrue("Legacy Downloads unavailable: ${android.os.Environment.getExternalStorageState()}, $directory",
+        assertTrue("Legacy Downloads unavailable: ${android.os.Environment.getExternalStorageState()}, $directory; $diagnostics",
             directory.isDirectory)
         val file = File.createTempFile("yth-access-", ".txt", directory)
         try {
