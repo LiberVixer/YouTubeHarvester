@@ -23,6 +23,26 @@ approve the payloads: ELF/dependency/alignment checks, Android execution tests,
 FFmpeg processing, metadata/crypto checks and fresh source review remain required.
 The user requested build and compatibility checks only, not publication.
 
+The opt-in instrumentation test `NativeRuntimeCandidateTest` runs the offline
+probe in the APK's own Python/FFmpeg environment and private cache directory.
+It checks exact module/tool versions, native AES-CBC/GCM and ARC4 vectors,
+SHA-256, H.264/AAC MP4 processing, attached cover/chapters/subtitles, Mutagen
+MP4/ID3 tag roundtrips, local HLS and VP9/Opus WebM decoding. Its fixture
+annotation excludes it from regular published-runtime tests. After assembling
+and integrating the candidate into an isolated QA APK, explicitly select:
+
+```sh
+./gradlew connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.liberivixer.youtubeharvester.NativeRuntimeCandidateTest \
+  -Pandroid.testInstrumentationRunnerArguments.native.ffmpeg.version=9.1 \
+  -Pandroid.testInstrumentationRunnerArguments.native.mutagen.version=1.48.1 \
+  -Pandroid.testInstrumentationRunnerArguments.native.crypto.version=3.24.2
+```
+
+Do not pass the normal `notAnnotation` exclusion for this opt-in run. The same
+Python asset can validate the probe on a Linux host, but that is not evidence
+that the Android ABI binaries execute. The host report records this distinction.
+
 The Gradle build retains the upstream 0.18.1 wrapper classes but replaces every
 native entry of the library and FFmpeg AARs. No upstream Python/FFmpeg payload
 is retained. `controlled-artifacts.json` pins the producing build inventories;
