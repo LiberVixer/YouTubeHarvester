@@ -16,7 +16,8 @@ import org.junit.Rule
 import org.junit.Test
 
 class InvalidMediaLinkTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 0) val permissions = UiPermissionRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun overviewExplainsInvalidLinkAndClearsError() {
         assertValidation()

@@ -12,7 +12,8 @@ import org.junit.Rule
 import org.junit.Test
 
 class OverviewAccessibilityTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 0) val permissions = UiPermissionRule()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun linkActionLabelsAreNotClipped() {
         for (resource in listOf(R.string.add_to_queue, R.string.quick, R.string.download)) {
