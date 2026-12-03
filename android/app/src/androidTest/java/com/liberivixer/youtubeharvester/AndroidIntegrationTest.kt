@@ -108,7 +108,12 @@ class AndroidIntegrationTest {
         if (Build.VERSION.SDK_INT > 28) return
         @Suppress("DEPRECATION")
         val directory = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "YTH")
-        directory.mkdirs()
+        val deadline = android.os.SystemClock.elapsedRealtime() + 5000
+        while (!directory.isDirectory && android.os.SystemClock.elapsedRealtime() < deadline) {
+            if (!directory.mkdirs()) Thread.sleep(50)
+        }
+        assertTrue("Legacy Downloads unavailable: ${android.os.Environment.getExternalStorageState()}, $directory",
+            directory.isDirectory)
         val file = File.createTempFile("yth-access-", ".txt", directory)
         try {
             file.writeText("test")

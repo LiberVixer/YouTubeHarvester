@@ -67,11 +67,20 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
+          sdcard-path-or-size: 512M
           disable-animations: true
           working-directory: android
           # Three opt-in tests require SAF/cross-UID fixtures or live network inputs.
           # They remain available to explicit fixture-equipped device runs.
-          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.liberivixer.youtubeharvester.RequiresExternalFixture --no-daemon
+          script: |
+            ./gradlew installDebug installDebugAndroidTest --no-daemon
+            if [ '${{ matrix.api }}' -le 28 ]; then
+              adb shell pm grant com.liberivixer.youtubeharvester.debug android.permission.WRITE_EXTERNAL_STORAGE
+            else
+              adb shell pm grant com.liberivixer.youtubeharvester.debug android.permission.POST_NOTIFICATIONS
+            fi
+            adb shell am force-stop com.liberivixer.youtubeharvester.debug
+            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.liberivixer.youtubeharvester.RequiresExternalFixture --no-daemon
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

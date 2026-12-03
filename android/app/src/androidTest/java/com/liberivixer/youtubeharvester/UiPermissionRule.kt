@@ -14,6 +14,9 @@ class UiPermissionRule : ExternalResource() {
             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
         }
         for (permission in permissions) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                    instrumentation.targetContext, permission,
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED) continue
             android.os.ParcelFileDescriptor.AutoCloseInputStream(
                 instrumentation.uiAutomation.executeShellCommand(
                     "pm grant ${instrumentation.targetContext.packageName} $permission",
