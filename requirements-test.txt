@@ -1,0 +1,2 @@
+# Acceptance harness process inspection, not a production player dependency.
+psutil==7.2.2

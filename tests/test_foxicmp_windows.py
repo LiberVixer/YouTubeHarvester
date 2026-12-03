@@ -12,6 +12,24 @@ from scripts.foxicmp_preview import bundled_player
 
 
 class EditionTests(unittest.TestCase):
+    def test_classic_activation_reveals_only_its_owned_child_after_playback(self):
+        client = object.__new__(ProgressiveClient)
+        client.info = {"edition": "classic"}
+        client.launched_process = Mock(pid=1234)
+        client.launched_process.poll.return_value = None
+        session = {"sessionId": "test", "generation": "1"}
+        opening = dict(session, ok=True, active=True, state="opening")
+        playing = dict(opening, state="playing", positionSeconds=1)
+        with patch.object(client, "_request_once", side_effect=[opening, playing, playing]), \
+                patch("scripts.foxicmp.progressive_client.os.name", "nt"), \
+                patch("scripts.foxicmp.progressive_windows.show_owned_classic_window") as show:
+            client.start(session)
+            show.assert_not_called()
+            client.command("heartbeat", "test")
+            show.assert_called_once_with(client.launched_process)
+            client.command("heartbeat", "test")
+            self.assertEqual(show.call_count, 1)
+
     def test_qt_activation_waits_for_playback_and_runs_only_once(self):
         client = object.__new__(ProgressiveClient)
         client.info = {}
@@ -186,7 +204,7 @@ class WindowsSecurityTests(unittest.TestCase):
     def test_native_hidden_window_recovery_is_pid_scoped_and_idempotent(self):
         import ctypes as c
         from ctypes import wintypes as w
-        from scripts.foxicmp.progressive_windows import show_owned_qt_window
+        from scripts.foxicmp.progressive_windows import show_owned_classic_window, show_owned_qt_window
         api = c.WinDLL("user32", use_last_error=True)
         api.GetProcessWindowStation.restype = w.HANDLE
         api.GetUserObjectInformationW.argtypes = [w.HANDLE, c.c_int, c.c_void_p, w.DWORD, c.POINTER(w.DWORD)]
@@ -216,27 +234,29 @@ class WindowsSecurityTests(unittest.TestCase):
         name = "QtHarvesterActivationTestQWindowIcon"
         klass = WindowClass(procedure=procedure, name=name)
         self.assertTrue(api.RegisterClassW(c.byref(klass)))
-        handle = api.CreateWindowExW(0, name, "Private activation regression", 0x00CF0000,
+        handle = api.CreateWindowExW(0, name, "FoxicMP private activation regression", 0x00CF0000,
                                     0, 0, 320, 180, None, None, None, None)
         try:
             self.assertTrue(handle)
             api.ShowWindow(handle, 0)  # Consume the SSH host's first-show startup policy.
             owned = Mock(pid=os.getpid())
             owned.poll.return_value = None
-            self.assertFalse(api.IsWindowVisible(handle))
             other = Mock(pid=os.getpid() + 100000)
             other.poll.return_value = None
-            self.assertFalse(show_owned_qt_window(other))
-            self.assertFalse(api.IsWindowVisible(handle))
-            self.assertTrue(show_owned_qt_window(owned))
-            message = w.MSG()
-            deadline = time.monotonic() + 2
-            while not api.IsWindowVisible(handle) and time.monotonic() < deadline:
-                while api.PeekMessageW(c.byref(message), None, 0, 0, 1):
-                    api.DispatchMessageW(c.byref(message))
-                time.sleep(.01)
-            self.assertTrue(api.IsWindowVisible(handle))
-            self.assertFalse(show_owned_qt_window(owned))
+            for show in (show_owned_qt_window, show_owned_classic_window):
+                with self.subTest(helper=show.__name__):
+                    api.ShowWindow(handle, 0)
+                    self.assertFalse(show(other))
+                    self.assertFalse(api.IsWindowVisible(handle))
+                    self.assertTrue(show(owned))
+                    message = w.MSG()
+                    deadline = time.monotonic() + 2
+                    while not api.IsWindowVisible(handle) and time.monotonic() < deadline:
+                        while api.PeekMessageW(c.byref(message), None, 0, 0, 1):
+                            api.DispatchMessageW(c.byref(message))
+                        time.sleep(.01)
+                    self.assertTrue(api.IsWindowVisible(handle))
+                    self.assertFalse(show(owned))
         finally:
             if handle:
                 api.DestroyWindow(handle)

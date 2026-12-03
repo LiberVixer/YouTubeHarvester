@@ -37,6 +37,40 @@ def show_owned_qt_window(process) -> bool:
     return shown
 
 
+def show_owned_classic_window(process) -> bool:
+    """Reveal only the hidden main window of the Classic child from this click."""
+    if process.poll() is not None:
+        return False
+    api = ctypes.WinDLL('user32', use_last_error=True)
+    callback = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+    api.EnumWindows.argtypes = [callback, w.LPARAM]
+    api.GetWindowThreadProcessId.argtypes = [w.HWND, ctypes.POINTER(w.DWORD)]
+    api.GetWindow.argtypes = [w.HWND, w.UINT]
+    api.GetWindow.restype = w.HWND
+    api.GetWindowTextW.argtypes = [w.HWND, w.LPWSTR, ctypes.c_int]
+    api.IsWindowVisible.argtypes = [w.HWND]
+    api.ShowWindowAsync.argtypes = [w.HWND, ctypes.c_int]
+    shown = False
+
+    @callback
+    def visit(handle, unused):
+        nonlocal shown
+        pid = w.DWORD()
+        api.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+        if pid.value != process.pid or api.GetWindow(handle, 4):  # GW_OWNER
+            return True
+        title = ctypes.create_unicode_buffer(2048)
+        api.GetWindowTextW(handle, title, len(title))
+        if 'foxicmp' not in title.value.casefold():
+            return True
+        if process.poll() is None and not api.IsWindowVisible(handle):
+            shown = bool(api.ShowWindowAsync(handle, 5))
+        return False
+
+    api.EnumWindows(visit, 0)
+    return shown
+
+
 def exchange(endpoint: str, raw: bytes, timeout: float, limit: int) -> bytes:
     if not endpoint.startswith('\\\\.\\pipe\\'):
         raise ValueError('Expected a local Windows named pipe')

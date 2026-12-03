@@ -120,12 +120,13 @@ class ProgressiveClient:
             return
         if reply.get("state") == "paused" or (reply.get("state") == "playing"
                 and reply.get("positionSeconds", 0) >= .5):
-            # Qt can report its widget visible while the native HWND is hidden.
+            # A hidden native window must not leave successful playback invisible.
             # Repair once after loading, only for the child owned by this click.
             self._window_activation = None
-            from .progressive_windows import show_owned_qt_window
+            from .progressive_windows import show_owned_classic_window, show_owned_qt_window
             try:
-                show_owned_qt_window(process)
+                show = show_owned_classic_window if self.info.get("edition") == "classic" else show_owned_qt_window
+                show(process)
             except OSError:
                 pass  # Activation must not invalidate an accepted reader lease.
 
@@ -216,7 +217,7 @@ class ProgressiveClient:
         if session_directory is not None: message["sessionDirectory"] = str(Path(session_directory).resolve())
         if track_reader: message["trackReader"] = True
         reply = self.request(message)
-        if os.name == "nt" and self.info.get("edition") != "classic" and activate:
+        if os.name == "nt" and activate:
             self._window_activation = (session.get("sessionId"), session.get("generation"),
                                        time.monotonic() + 30)
             self._finish_window_activation(reply)

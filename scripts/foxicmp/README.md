@@ -20,7 +20,9 @@ License: GPL-3.0, see `LICENSE.txt`.
 Windows named-pipe transport was imported separately from
 `qt/tools/progressive_windows.py` in the local FoxicMP source checkout.
 Its SHA-256 is `fa48010d85e771dd40d05d58df6858def65bef72ead8027ef30f7033e768cde2`.
-The import is byte-identical; the client uses a package-relative transport import.
+That hash identifies the original transport; the local module also contains
+PID-scoped Qt/Classic window visibility helpers and is no longer byte-identical.
+The client uses a package-relative transport import.
 Harvester supplies its own Windows fixed-drive/ACL checks and edition selection.
 The client also removes inherited Qt plugin paths and retries only read-only
 pipe queries after a disconnect, never an ambiguously delivered mutation.

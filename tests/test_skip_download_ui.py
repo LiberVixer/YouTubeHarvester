@@ -71,6 +71,6 @@ with tempfile.TemporaryDirectory() as folder:
             assert not request.exists()
             window.close()
 '''
-        result = subprocess.run([sys.executable, '-c', code], env=dict(os.environ, QT_QPA_PLATFORM='offscreen'),
+        result = subprocess.run([sys.executable, '-c', code], env=dict(os.environ, QT_QPA_PLATFORM='windows' if os.name == 'nt' else 'offscreen'),
                                 text=True, capture_output=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

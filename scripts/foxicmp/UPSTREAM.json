@@ -16,14 +16,15 @@
   "windowsTransportImport": {
     "source": "qt/tools/progressive_windows.py",
     "sha256": "fa48010d85e771dd40d05d58df6858def65bef72ead8027ef30f7033e768cde2",
-    "byteIdentical": true,
+    "byteIdentical": false,
     "clientAdaptations": [
       "package-relative import",
       "no-console Windows discovery",
       "isolate inherited Qt plugin environment",
       "bounded reconnect for read-only pipe queries only",
       "Classic /new prevents forwarding into an unrelated installation",
-      "read-only player_closing retries and bounded endpoint retirement wait"
+      "read-only player_closing retries and bounded endpoint retirement wait",
+      "reveal a hidden newly launched Classic window only for an explicit owned preview session"
     ]
   },
   "platform": "linux",

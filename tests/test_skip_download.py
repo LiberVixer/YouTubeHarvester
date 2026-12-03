@@ -26,7 +26,7 @@ class SkipDownloadTests(unittest.TestCase):
             downloader.prepare()
             downloader.channel_url = 'https://youtu.be/aaaaaaaaaaa'
             destination = root / 'temp' / 'Title [youtube] [aaaaaaaaaaa] [queue] [720p].mp4'
-            code = f"import time; print('[download] Destination: {destination}', flush=True); time.sleep(20)"
+            code = f"import time; print({'[download] Destination: ' + str(destination)!r}, flush=True); time.sleep(20)"
             def request():
                 deadline = time.monotonic() + 4
                 while not downloader.active_media and time.monotonic() < deadline:

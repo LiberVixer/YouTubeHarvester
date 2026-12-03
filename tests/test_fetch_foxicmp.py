@@ -15,7 +15,10 @@ class FetchPlayerTests(unittest.TestCase):
             archive = root / "player.zip"
             with zipfile.ZipFile(archive, "w") as bundle:
                 for path, data in entries:
-                    bundle.writestr(path, data)
+                    entry = zipfile.ZipInfo()
+                    entry.filename = path
+                    entry.orig_filename = path
+                    bundle.writestr(entry, data)
             lock = {
                 "version": "test",
                 "windows": {
@@ -32,7 +35,7 @@ class FetchPlayerTests(unittest.TestCase):
             with patch("scripts.fetch_foxicmp.load_lock", return_value=lock):
                 stage("windows", output, archive)
                 result = {
-                    str(p.relative_to(output)): p.read_bytes()
+                    p.relative_to(output).as_posix(): p.read_bytes()
                     for p in output.rglob("*")
                     if p.is_file()
                 }

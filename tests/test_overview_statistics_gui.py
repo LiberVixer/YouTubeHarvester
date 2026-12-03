@@ -16,7 +16,8 @@ from unittest.mock import patch
 class OverviewStatisticsGuiTests(unittest.TestCase):
     def test_live_updates_and_labels_fit_in_all_languages(self):
         if os.environ.get("YTD_STATISTICS_GUI_TEST_CHILD") != "1":
-            environment = dict(os.environ, YTD_STATISTICS_GUI_TEST_CHILD="1", QT_QPA_PLATFORM="offscreen")
+            environment = dict(os.environ, YTD_STATISTICS_GUI_TEST_CHILD="1",
+                               QT_QPA_PLATFORM="windows" if os.name == "nt" else "offscreen")
             result = subprocess.run([sys.executable, "-m", "unittest", "tests.test_overview_statistics_gui"],
                                     cwd=Path(__file__).resolve().parents[1], env=environment,
                                     capture_output=True, text=True, timeout=60)

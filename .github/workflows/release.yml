@@ -27,7 +27,7 @@ jobs:
       - name: Install package tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev fakeroot python3 python3-pyqt5
+          sudo apt-get install -y dpkg-dev fakeroot python3 python3-pyqt5 python3-psutil
 
       - name: Validate scripts
         run: |
@@ -99,6 +99,9 @@ jobs:
       - name: Validate Python files
         shell: powershell
         run: |
+          $env:PYTHONUTF8 = "1"
+          $env:QT_QPA_FONTDIR = Join-Path $env:WINDIR "Fonts"
+          python -m pip install -r requirements-test.txt
           python -m py_compile tray_launcher.py yth_common.py yth_updater.py yth_app_updater.py i18n_locales.py scripts/downloader.py scripts/check_channel_sections.py scripts/mark_channel_archived.py scripts/migrate_archive_details.py
           python -m unittest discover -s tests -v
 
@@ -112,6 +115,9 @@ jobs:
       - name: Test Windows runtime and offscreen channel cards
         shell: powershell
         run: |
+          $env:PYTHONUTF8 = "1"
+          $env:QT_QPA_FONTDIR = Join-Path $env:WINDIR "Fonts"
+          & .\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
           & .\.venv\Scripts\python.exe -m unittest discover -s tests -v
           if ($LASTEXITCODE -ne 0) { throw "Windows runtime tests failed: $LASTEXITCODE" }
 

@@ -62,7 +62,7 @@ def stage(platform, output, archive=None):
                     if not entry.is_dir():
                         if (entry.external_attr >> 16) & 0o170000 == 0o120000:
                             raise ValueError("Player archive symlink")
-                        add(entry.filename, bundle.read(entry))
+                        add(entry.orig_filename, bundle.read(entry))
         else:
             with tarfile.open(source) as bundle:
                 for entry in bundle:

@@ -55,7 +55,7 @@ class NetworkWaitTests(unittest.TestCase):
         self.assertEqual(lines, ["checked original channel"])
         self.assertEqual(self.downloader.failed_count, 0)
         self.assertFalse(self.downloader.network_waiting)
-        log = self.downloader.log_file.read_text()
+        log = self.downloader.log_file.read_text(encoding="utf-8")
         self.assertEqual(log.count("Ожидаем восстановления"), 1)
         self.assertEqual(log.count("Соединение восстановлено"), 1)
         self.assertNotIn("ERROR:", log)
@@ -181,7 +181,7 @@ class NetworkWaitTests(unittest.TestCase):
                 patch.object(self.downloader, "cleanup_temp_dir") as cleanup:
             self.assertEqual(self.downloader.run(), 1)
         cleanup.assert_not_called()
-        log = self.downloader.archived_log.read_text()
+        log = self.downloader.archived_log.read_text(encoding="utf-8")
         self.assertIn("отсутствие новых видео не подтверждено", log)
         self.assertNotIn("Новых видео не найдено", log)
 
