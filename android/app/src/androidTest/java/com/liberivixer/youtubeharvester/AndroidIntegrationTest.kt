@@ -28,12 +28,15 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
+import androidx.test.filters.SdkSuppress
 import org.junit.Test
+import org.junit.Rule
 import org.junit.runner.RunWith
 import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class AndroidIntegrationTest {
+    @get:Rule val permissions = UiPermissionRule()
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test fun harvestCheckpointAndStopSurviveStoreRecreation() = runBlocking {
@@ -100,10 +103,9 @@ class AndroidIntegrationTest {
         } finally { db.close() }
     }
 
+    @SdkSuppress(maxSdkVersion = 28)
     @Test fun legacyDownloadsAreSharedThroughRestrictedContentProvider() {
         if (Build.VERSION.SDK_INT > 28) return
-        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
-            .grantRuntimePermission(context.packageName, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
         @Suppress("DEPRECATION")
         val directory = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "YTH")
         directory.mkdirs()
@@ -244,6 +246,7 @@ class AndroidIntegrationTest {
         } finally { db.close() }
     }
 
+    @SdkSuppress(minSdkVersion = 29)
     @Test fun mediaStorePublicationRecordsUriBeforeWritingAndClearsPending() = runBlocking {
         assumeTrue(Build.VERSION.SDK_INT >= 29)
         val file = File.createTempFile("yth-test", ".mp4", context.cacheDir)
@@ -267,6 +270,7 @@ class AndroidIntegrationTest {
         } finally { journal?.let(publisher::deletePublished); file.delete() }
     }
 
+    @SdkSuppress(minSdkVersion = 29)
     @Test fun archiveAvailabilityDetectsDeletedMediaStoreFile(): Unit = runBlocking {
         assumeTrue(Build.VERSION.SDK_INT >= 29)
         val file = File.createTempFile("yth-availability", ".mp4", context.cacheDir).apply { writeText("test") }
@@ -302,6 +306,7 @@ class AndroidIntegrationTest {
         } finally { file.delete() }
     }
 
+    @SdkSuppress(minSdkVersion = 29)
     @Test fun rejectedJournalRollsBackMediaStoreRow(): Unit = runBlocking {
         assumeTrue(Build.VERSION.SDK_INT >= 29)
         val file = File.createTempFile("yth-test", ".mp4", context.cacheDir).apply { writeText("test") }
