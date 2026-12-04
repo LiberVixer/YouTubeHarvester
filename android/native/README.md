@@ -30,6 +30,15 @@ approve the payloads: ELF/dependency/alignment checks, Android execution tests,
 FFmpeg processing, metadata/crypto checks and fresh source review remain required.
 The user requested build and compatibility checks only, not publication.
 
+Before unpacking downloaded candidate packages, run
+`scripts/verify_controlled_build.py` with explicit `--folder`, `--architecture`,
+`--commit` (the native-producing commit, not a later test-only commit),
+`--native-locks native/candidates/20261203`, `--recipe-set candidate-20261203`
+and `--report`. It checks the complete build inventory, including raw package
+hashes directly inside `runtime-packages.tar.gz`, selected locks, recipe patch,
+Mutagen source and target completion records. It does not extract source trees
+or approve Android execution or corresponding-source completeness.
+
 The opt-in instrumentation test `NativeRuntimeCandidateTest` runs the offline
 probe in the APK's own Python/FFmpeg environment and private cache directory.
 It checks exact module/tool versions, native AES-CBC/GCM and ARC4 vectors,
