@@ -10,7 +10,7 @@ import tempfile
 
 
 PACKAGES = ("ncurses", "libx11", "liblzo", "libgraphite", "libunbound",
-            "texinfo", "libsoxr", "giflib", "libx265")
+            "texinfo", "libsoxr", "giflib", "libx265", "libwebrtc-audio-processing", "termux-am")
 FIELDS = ("version", "depends", "configure", "urls", "hashes")
 RECIPE_QUERY = r'''
 set -e
@@ -66,6 +66,10 @@ def validate_recipes(recipes, lock):
         ("texinfo", 1, "https://snapshot.debian.org/archive/debian/20250119T025721Z/pool/main/t/texinfo/texinfo_7.2-2.debian.tar.xz", "texinfoDebianArchiveSha256"),
         ("giflib", 0, "https://snapshot.debian.org/archive/debian/20240226T213049Z/pool/main/g/giflib/giflib_5.2.2.orig.tar.gz", "giflibArchiveSha256"),
     )
+    if "libwebrtcAudioProcessingArchiveSha256" in overrides:
+        expected += (("libwebrtc-audio-processing", 0,
+                      "https://deb.debian.org/debian/pool/main/w/webrtc-audio-processing/webrtc-audio-processing_1.3.orig.tar.gz",
+                      "libwebrtcAudioProcessingArchiveSha256"),)
     sources = []
     for name, index, url, key in expected:
         require(len(recipes[name]["urls"]) > index, f"{name}: source missing")

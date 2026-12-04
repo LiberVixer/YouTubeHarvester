@@ -12,6 +12,13 @@ Dispatch `android-runtime.yml` with `architecture=all`, `component=runtime`,
 `recipe_set=candidate-20261203` on the candidate branch. This source-builds
 Python, FFmpeg, certificates and PyCryptodomex in each architecture job.
 Mutagen's complete source archive is retained and validated for payload assembly.
+The unchanged `termux-am` helper is built first so Maven failures are detected
+before compiling the native dependency graph. Its candidate-only retry helper
+keeps Gradle's downloaded dependencies, limits workers to two, and makes at most
+three attempts only for explicit HTTP 429 resolution failures, with 120/300-second
+backoff. Compiler failures are never retried. The WebRTC Audio Processing 1.3
+archive uses Debian's byte-identical copy after freedesktop.org returned HTTP 503;
+the original recipe hash remains mandatory and is checked before Docker setup.
 Preflight checks all four recipes and applies the FFmpeg source patches without
 fuzz before installing the Docker build tools. Existing ABI flags, codec options,
 minimum API 26 and 16 KB linker flags remain in effect.

@@ -78,6 +78,18 @@ class RuntimePreflightTest(unittest.TestCase):
             with self.subTest(field=key), self.assertRaises(ValueError):
                 validate_extension_recipe({**recipe, key: value}, lock)
 
+    def test_candidate_webrtc_mirror_preserves_original_source_hash(self):
+        lock = json.loads((LOCK.parent / "candidates/20261203/runtime-build-lock.json").read_text())
+        recipes = copy.deepcopy(self.recipes)
+        recipes["libwebrtc-audio-processing"] = {
+            "urls": ["https://deb.debian.org/debian/pool/main/w/webrtc-audio-processing/webrtc-audio-processing_1.3.orig.tar.gz"],
+            "hashes": ["95552fc17faa0202133707bbb3727e8c2cf64d4266fe31bfdb2298d769c1db75"],
+        }
+        self.assertEqual(4, len(validate_recipes(recipes, lock)))
+        recipes["libwebrtc-audio-processing"]["hashes"] = ["0" * 64]
+        with self.assertRaises(ValueError):
+            validate_recipes(recipes, lock)
+
     def test_runtime_path_and_alignment_regressions_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)

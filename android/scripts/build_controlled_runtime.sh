@@ -45,7 +45,11 @@ if [[ "$component" = extensions || " ${targets[*]} " = *" python-pycryptodomex "
 fi
 git -C "$repo" archive --format=tar.gz --output="$output/termux-recipes.tar.gz" HEAD
 cp "$lock" "$app/android/native/termux-runtime.patch" "$output/"
-if [[ "$recipe_set" != release ]]; then cp "$lock_dir/termux-update.patch" "$output/"; fi
+extra_environment=()
+if [[ "$recipe_set" != release ]]; then
+  cp "$lock_dir/termux-update.patch" "$app/android/scripts/retry_maven.py" "$output/"
+  extra_environment=(--env YTH_MAVEN_RETRY_HELPER=/output/retry_maven.py)
+fi
 cp "$app/android/native/RuntimeBuilder.Dockerfile" "$output/"
 cp "$app/android/scripts/build_controlled_runtime.sh" "$app/android/scripts/record_runtime_build.py" \
   "$app/android/scripts/preflight_controlled_runtime.py" "$output/"
@@ -82,6 +86,7 @@ fi
 docker image inspect "$image" > "$output/builder-image.json"
 set +e
 docker run --rm --init \
+  "${extra_environment[@]}" \
   --volume "$repo:/home/builder/termux-packages" \
   --volume "$output:/output" \
   --env "YTH_ARCH=$arch" \

@@ -201,3 +201,31 @@
 - extern const FFCodec ff_h264_mf_encoder;
 - extern const FFCodec ff_h264_nvenc_encoder;
 - extern const FFCodec ff_h264_omx_encoder;
+--- a/packages/libwebrtc-audio-processing/build.sh
++++ b/packages/libwebrtc-audio-processing/build.sh
+@@ -4,7 +4,7 @@
+ TERMUX_PKG_MAINTAINER="@termux"
+ TERMUX_PKG_VERSION=1.3
+ TERMUX_PKG_REVISION=2
+-TERMUX_PKG_SRCURL=https://www.freedesktop.org/software/pulseaudio/webrtc-audio-processing/webrtc-audio-processing-${TERMUX_PKG_VERSION}.tar.gz
++TERMUX_PKG_SRCURL=https://deb.debian.org/debian/pool/main/w/webrtc-audio-processing/webrtc-audio-processing_${TERMUX_PKG_VERSION}.orig.tar.gz
+ TERMUX_PKG_SHA256=95552fc17faa0202133707bbb3727e8c2cf64d4266fe31bfdb2298d769c1db75
+ TERMUX_PKG_DEPENDS="libc++, abseil-cpp"
+ 
+--- a/packages/termux-am/build.sh
++++ b/packages/termux-am/build.sh
+@@ -33,8 +33,14 @@
+ 	export ANDROID_HOME
+ 	export GRADLE_OPTS="-Dorg.gradle.daemon=false -Xmx1536m -Dorg.gradle.java.home=/usr/lib/jvm/java-1.17.0-openjdk-amd64"
+ 
++	if [[ -n "${YTH_MAVEN_RETRY_HELPER:-}" ]]; then
++		python3 "$YTH_MAVEN_RETRY_HELPER" -- \
++			"$TERMUX_PKG_TMPDIR/gradle/gradle-$_GRADLE_VERSION/bin/gradle" \
++			--no-daemon --max-workers=2 :app:assembleRelease
++	else
+ 	$TERMUX_PKG_TMPDIR/gradle/gradle-$_GRADLE_VERSION/bin/gradle \
+ 		:app:assembleRelease
++	fi
+ }
+ 
+ termux_step_make_install() {
