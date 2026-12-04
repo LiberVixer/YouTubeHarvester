@@ -113,6 +113,15 @@ def probe(args, report):
             "-deadline", "realtime", "-cpu-used", "8", "-c:a", "libopus", webm)
         run(args.ffmpeg, "-v", "error", "-i", webm, "-f", "null", "-")
         checks.append("Offline local HLS and VP9/Opus WebM processing and decode")
+        for codec, options in (
+            ("libaom-av1", ["-cpu-used", "8", "-crf", "45", "-b:v", "0"]),
+            ("libx265", ["-x265-params", "pools=none:frame-threads=1:log-level=error"]),
+        ):
+            encoded = folder / (codec + ".mp4")
+            run(args.ffmpeg, "-v", "error", "-y", "-i", sample, "-threads", "1", "-c:v", codec,
+                *options, "-c:a", "copy", encoded)
+            run(args.ffmpeg, "-v", "error", "-i", encoded, "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-")
+        checks.append("AV1/AAC and HEVC/AAC MP4 processing and decode")
 
 
 def main():

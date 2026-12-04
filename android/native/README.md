@@ -34,7 +34,8 @@ The opt-in instrumentation test `NativeRuntimeCandidateTest` runs the offline
 probe in the APK's own Python/FFmpeg environment and private cache directory.
 It checks exact module/tool versions, native AES-CBC/GCM and ARC4 vectors,
 SHA-256, H.264/AAC MP4 processing, attached cover/chapters/subtitles, Mutagen
-MP4/ID3 tag roundtrips, local HLS and VP9/Opus WebM decoding. Its fixture
+MP4/ID3 tag roundtrips, local HLS, VP9/Opus WebM and AV1/AAC / HEVC/AAC MP4
+processing and decoding. Its fixture
 annotation excludes it from regular published-runtime tests. After assembling
 and integrating the candidate into an isolated QA APK, explicitly select:
 
