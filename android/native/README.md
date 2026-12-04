@@ -38,6 +38,9 @@ and `--report`. It checks the complete build inventory, including raw package
 hashes directly inside `runtime-packages.tar.gz`, selected locks, recipe patch,
 Mutagen source and target completion records. It does not extract source trees
 or approve Android execution or corresponding-source completeness.
+Extract the verified raw packages onto a Linux filesystem: Debian epoch colons
+in package filenames cannot be represented on a Windows shared filesystem.
+Large source archives can remain on the shared disk.
 
 The opt-in instrumentation test `NativeRuntimeCandidateTest` runs the offline
 probe in the APK's own Python/FFmpeg environment and private cache directory.
